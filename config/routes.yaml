@@ -1,0 +1,13 @@
+rest_controllers:
+    resource:
+        path: ../src/Presentation/Common/Http/Rest/
+        namespace: App\Presentation\Common\Http\Rest
+    type: attribute
+    prefix: /api/v1
+
+webhook_controllers:
+    resource:
+        path: ../src/Presentation/Common/Http/Webhook/
+        namespace: App\Presentation\Common\Http\Webhook
+    type: attribute
+    prefix: /webhooks

@@ -1,0 +1,11 @@
+parameters:
+    default_data_source: 'in_memory'
+    default_dispatch_mode: 'sync'
+
+    app.data_source: '%env(default:default_data_source:APP_DATA_SOURCE)%'
+    app.dispatch_mode: '%env(default:default_dispatch_mode:APP_DISPATCH_MODE)%'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
