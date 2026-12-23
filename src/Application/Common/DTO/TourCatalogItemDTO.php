@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Application\Common\DTO;
 
 use App\Application\Common\Domain\Model\City;
+use App\Application\Common\Domain\ValueObject\GeoPoint;
 
 final readonly class TourCatalogItemDTO
 {
     /**
      * @param list<string> $includedServices
+     * @param list<GeoPoint> $routePolyline
      */
     public function __construct(
         public string $id,
@@ -23,6 +25,7 @@ final readonly class TourCatalogItemDTO
         public int $availableSeats,
         public bool $onlinePayment,
         public ?string $imageUrl,
+        public array $routePolyline = [],
     ) {
     }
 }

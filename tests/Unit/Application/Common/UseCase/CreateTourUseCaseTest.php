@@ -138,6 +138,11 @@ final class CreateTourUseCaseTest extends TestCase
             private int $nextTourId = 1;
             private int $nextPickupId = 1;
 
+            public function findById(int $id): ?Tour
+            {
+                return null;
+            }
+
             public function save(Tour $tour): Tour
             {
                 $pickupPoints = array_map(

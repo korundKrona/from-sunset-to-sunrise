@@ -21,6 +21,13 @@ final readonly class DoctrineTourRepository implements TourRepositoryInterface
     ) {
     }
 
+    public function findById(int $id): ?Tour
+    {
+        $entity = $this->entityManager->find(TourEntity::class, $id);
+
+        return $entity?->toDomain();
+    }
+
     public function save(Tour $tour): Tour
     {
         $operator = $this->entityManager->find(UserEntity::class, $tour->getOperatorId());

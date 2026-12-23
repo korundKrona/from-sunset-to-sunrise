@@ -16,6 +16,11 @@ final class InMemoryTourRepository implements TourRepositoryInterface
     /** @var array<int, Tour> */
     private array $tours = [];
 
+    public function findById(int $id): ?Tour
+    {
+        return $this->tours[$id] ?? null;
+    }
+
     public function save(Tour $tour): Tour
     {
         $tourId = $tour->getId() ?? $this->nextTourId++;

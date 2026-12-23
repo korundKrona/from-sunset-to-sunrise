@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\Common\DataProvider\InMemory;
 
 use App\Application\Common\Domain\Model\City;
+use App\Application\Common\Domain\ValueObject\GeoPoint;
 use App\Application\Common\DTO\SearchToursQuery;
 use App\Application\Common\DTO\TourCatalogItemDTO;
 use App\Application\Common\Port\Outbound\TourCatalogProviderInterface;
@@ -29,6 +30,11 @@ final class InMemoryTourCatalogProvider implements TourCatalogProviderInterface
                 availableSeats: 6,
                 onlinePayment: true,
                 imageUrl: 'https://example.com/altai.jpg',
+                routePolyline: [
+                    new GeoPoint(55.0084, 82.9357),
+                    new GeoPoint(53.3548, 83.7698),
+                    new GeoPoint(51.9578, 85.9606),
+                ],
             ),
             new TourCatalogItemDTO(
                 id: 'tour-baikal-02',

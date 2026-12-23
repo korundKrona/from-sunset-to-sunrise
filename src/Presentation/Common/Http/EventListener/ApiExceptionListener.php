@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Presentation\Common\Http\EventListener;
 
+use App\Application\Common\Exception\DuplicateInviteCodeException;
 use App\Application\Common\Exception\InvalidTourDataException;
 use App\Application\Common\Exception\TourCreationForbiddenException;
+use App\Application\Common\Exception\TourNotFoundException;
 use App\Application\Common\Exception\UserNotFoundException;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -56,8 +58,10 @@ final readonly class ApiExceptionListener
         }
 
         $statusCode = match (true) {
-            $exception instanceof UserNotFoundException => Response::HTTP_NOT_FOUND,
+            $exception instanceof UserNotFoundException,
+            $exception instanceof TourNotFoundException => Response::HTTP_NOT_FOUND,
             $exception instanceof TourCreationForbiddenException => Response::HTTP_FORBIDDEN,
+            $exception instanceof DuplicateInviteCodeException => Response::HTTP_CONFLICT,
             $exception instanceof InvalidTourDataException => Response::HTTP_UNPROCESSABLE_ENTITY,
             default => null,
         };

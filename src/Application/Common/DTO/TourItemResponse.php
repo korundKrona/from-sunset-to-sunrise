@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Application\Common\DTO;
 
+use App\Application\Common\Domain\ValueObject\GeoPoint;
+
 final readonly class TourItemResponse
 {
     /**
      * @param list<string> $included_services
+     * @param list<GeoPointDTO> $route_polyline
      */
     public function __construct(
         public string $id,
@@ -21,6 +24,7 @@ final readonly class TourItemResponse
         public int $available_seats,
         public bool $online_payment,
         public ?string $image_url,
+        public array $route_polyline = [],
     ) {
     }
 
@@ -38,6 +42,10 @@ final readonly class TourItemResponse
             available_seats: $item->availableSeats,
             online_payment: $item->onlinePayment,
             image_url: $item->imageUrl,
+            route_polyline: array_map(
+                static fn (GeoPoint $point): GeoPointDTO => GeoPointDTO::from($point),
+                $item->routePolyline,
+            ),
         );
     }
 }

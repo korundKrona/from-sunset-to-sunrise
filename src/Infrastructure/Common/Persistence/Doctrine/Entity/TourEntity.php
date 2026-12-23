@@ -137,6 +137,11 @@ class TourEntity
 
     public function toCatalogItemDTO(): TourCatalogItemDTO
     {
+        $routePolyline = array_map(
+            static fn (array $point): GeoPoint => new GeoPoint((float) $point['lat'], (float) $point['lng']),
+            $this->routePolyline,
+        );
+
         return new TourCatalogItemDTO(
             id: (string) $this->id,
             title: $this->title,
@@ -149,6 +154,7 @@ class TourEntity
             availableSeats: $this->availableSeats,
             onlinePayment: $this->onlinePayment,
             imageUrl: $this->imageUrl,
+            routePolyline: $routePolyline,
         );
     }
 }
