@@ -14,11 +14,11 @@ defineEmits(['go-home', 'go-catalog', 'go-wizard', 'go-admin']);
       </button>
 
       <nav class="flex items-center gap-2 sm:gap-4 text-xs font-medium text-stone-600">
-        <button @click="$emit('go-catalog')" class="hover:text-wine transition cursor-pointer">Каталог</button>
+        <a href="/" @click.prevent="$emit('go-catalog')" class="hover:text-wine transition cursor-pointer">Каталог</a>
         <span class="hidden sm:inline text-stone-300">|</span>
         <button @click="$emit('go-wizard')" class="hidden sm:inline hover:text-wine transition cursor-pointer">Конструктор</button>
         <span class="hidden sm:inline text-stone-300">|</span>
-        <button @click="$emit('go-admin')" class="hover:text-wine transition cursor-pointer font-semibold text-wine">Кабинет туроператора</button>
+        <a href="/?screen=admin" @click.prevent="$emit('go-admin')" class="hover:text-wine transition cursor-pointer font-semibold text-wine">Кабинет туроператора</a>
         <span class="hidden md:inline px-2.5 py-1 rounded-full bg-wine-light text-wine font-semibold">Vue 3 · SPA</span>
       </nav>
     </div>

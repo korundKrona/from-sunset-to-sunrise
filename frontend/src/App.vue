@@ -57,6 +57,7 @@ const loadTours = async () => {
 onMounted(async () => {
   const params = new URLSearchParams(window.location.search);
   const orderCode = params.get('order');
+  const screenParam = params.get('screen');
   if (orderCode) {
     try {
       const order = await fetchTripOrder(orderCode);
@@ -67,6 +68,8 @@ onMounted(async () => {
     } catch (err) {
       error.value = err.message || 'Заказ по ссылке не найден';
     }
+  } else if (screenParam === 'admin') {
+    screen.value = 'admin';
   }
   await loadTours();
 });
@@ -125,6 +128,11 @@ const goHome = () => {
   window.history.replaceState({}, '', '/');
   screen.value = 'catalog';
 };
+
+const goAdmin = () => {
+  window.history.replaceState({}, '', '/?screen=admin');
+  screen.value = 'admin';
+};
 </script>
 
 <template>
@@ -133,7 +141,7 @@ const goHome = () => {
       @go-home="goHome"
       @go-catalog="goHome"
       @go-wizard="screen = 'wizard'"
-      @go-admin="screen = 'admin'"
+      @go-admin="goAdmin"
     />
 
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 pb-28">
