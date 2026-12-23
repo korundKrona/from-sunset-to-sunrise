@@ -134,6 +134,23 @@ final class TripOrder
         return $this->tickets;
     }
 
+    public function confirmByOperator(\DateTimeImmutable $deadline): void
+    {
+        $this->status = TripOrderStatus::AWAITING_PAYMENT;
+        $this->paymentDeadline = $deadline;
+    }
+
+    public function addParticipantAndRecalculateSplit(TripOrderParticipant $participant): void
+    {
+        $this->participants[] = $participant;
+        $count = max(1, count($this->participants));
+        $share = round($this->totalPrice / $count, 2);
+
+        foreach ($this->participants as $existing) {
+            $existing->updateFinalPrice($share);
+        }
+    }
+
     public function payFull(\DateTimeImmutable $now): void
     {
         foreach ($this->participants as $participant) {

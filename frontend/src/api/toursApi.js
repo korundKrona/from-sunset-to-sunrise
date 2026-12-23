@@ -138,6 +138,25 @@ export async function fetchTripOrder(inviteCode) {
   return requestJson(`/api/v1/trip-orders/${encodeURIComponent(inviteCode)}`);
 }
 
+export async function fetchTripOrders() {
+  const data = await requestJson('/api/v1/trip-orders');
+  return data.items || [];
+}
+
+export async function confirmTripOrder(inviteCode, operatorId = 1) {
+  return requestJson(`/api/v1/trip-orders/${encodeURIComponent(inviteCode)}/confirm`, {
+    method: 'POST',
+    body: JSON.stringify({ operatorId }),
+  });
+}
+
+export async function joinTripOrder(inviteCode, payload) {
+  return requestJson(`/api/v1/trip-orders/${encodeURIComponent(inviteCode)}/join`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
 export async function payTripOrder(inviteCode, { mode = 'full', participantId = null } = {}) {
   return requestJson(`/api/v1/trip-orders/${encodeURIComponent(inviteCode)}/pay`, {
     method: 'POST',

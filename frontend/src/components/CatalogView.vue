@@ -2,6 +2,7 @@
 import { ref, computed } from 'vue';
 import { fmtRub, MECHANICS_LABEL } from '../utils/format.js';
 import CatalogMap from './CatalogMap.vue';
+import AppIcon from './AppIcon.vue';
 
 const props = defineProps({
   tours: { type: Array, required: true },
@@ -217,9 +218,10 @@ const isMinReached = (t) => t.bookedParticipants >= t.minParticipants;
           <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-stone-200/80">
             <div class="flex flex-wrap items-center gap-4">
               <!-- US-1.3 Чекбокс «Забрать по пути» (по умолчанию выкл.) -->
-              <label class="flex items-center gap-2 text-xs font-semibold text-stone-700 cursor-pointer">
+              <label class="flex items-center gap-1.5 text-xs font-semibold text-stone-700 cursor-pointer">
                 <input v-model="enRoutePickup" type="checkbox" class="rounded border-stone-300" />
-                🚌 Забрать по пути
+                <AppIcon name="bus" :size="14" class="text-wine" />
+                <span>Забрать по пути</span>
               </label>
 
               <!-- US-1.5 Состав группы: взрослые + дети с возрастом -->
@@ -267,17 +269,19 @@ const isMinReached = (t) => t.bookedParticipants >= t.minParticipants;
       <div class="inline-flex rounded-xl bg-white border border-stone-200 p-1 text-xs font-semibold">
         <button
           @click="viewMode = 'list'"
-          class="px-3.5 py-1.5 rounded-lg transition cursor-pointer"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg transition cursor-pointer"
           :class="viewMode === 'list' ? 'bg-wine text-white' : 'text-stone-600 hover:text-wine'"
         >
-          📋 Список ({{ filteredTours.length }})
+          <AppIcon name="list" :size="14" />
+          <span>Список ({{ filteredTours.length }})</span>
         </button>
         <button
           @click="viewMode = 'map'"
-          class="px-3.5 py-1.5 rounded-lg transition cursor-pointer"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg transition cursor-pointer"
           :class="viewMode === 'map' ? 'bg-wine text-white' : 'text-stone-600 hover:text-wine'"
         >
-          🗺️ Карта
+          <AppIcon name="map" :size="14" />
+          <span>Карта</span>
         </button>
       </div>
     </div>
@@ -304,38 +308,44 @@ const isMinReached = (t) => t.bookedParticipants >= t.minParticipants;
               {{ MECHANICS_LABEL[t.bookingMechanics] || 'По расписанию' }}
             </span>
             <!-- US-1.8 Бейдж «Забирают по пути» -->
-            <span v-if="t.enRoutePickup" class="px-2.5 py-1 rounded-full bg-emerald-600/95 text-white text-[11px] font-semibold">
-              🚌 Забирают по пути
+            <span v-if="t.enRoutePickup" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-wine text-white text-[11px] font-semibold">
+              <AppIcon name="bus" :size="12" />
+              <span>Забирают по пути</span>
             </span>
             <!-- US-1.9 Плашка «Онлайн оплата» -->
             <span
               v-if="t.onlinePayment"
               title="Оплата банковской картой онлайн с безопасным холдом"
-              class="px-2.5 py-1 rounded-full bg-white/95 text-stone-800 text-[11px] font-semibold backdrop-blur-sm cursor-help"
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 text-stone-800 text-[11px] font-semibold backdrop-blur-sm cursor-help"
             >
-              💳 Онлайн оплата
+              <AppIcon name="credit-card" :size="12" class="text-wine" />
+              <span>Онлайн оплата</span>
             </span>
           </div>
 
           <!-- US-1.7 Плашка набора группы (синий / зелёный + подсказка) -->
           <div
             :title="`Набрано ${t.bookedParticipants} из ${t.minParticipants}. Тур подтвердится, когда наберётся минимум`"
-            class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg text-white text-[11px] font-semibold cursor-help"
-            :class="isMinReached(t) ? 'bg-emerald-600/90' : 'bg-blue-600/90'"
+            class="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-white text-[11px] font-semibold cursor-help"
+            :class="isMinReached(t) ? 'bg-emerald-700/95' : 'bg-stone-900/85'"
           >
-            {{ isMinReached(t) ? '🟢' : '🔵' }} {{ t.bookedParticipants }} из {{ t.minParticipants }} чел.
+            <span class="w-2 h-2 rounded-full" :class="isMinReached(t) ? 'bg-emerald-300' : 'bg-amber-300'"></span>
+            <span>{{ t.bookedParticipants }} из {{ t.minParticipants }} чел.</span>
           </div>
         </div>
 
         <div class="p-5 flex-1 flex flex-col justify-between gap-4">
           <div class="space-y-2">
             <div class="flex items-center justify-between gap-2 text-xs text-stone-500">
-              <span>📍 {{ t.startCity.name }} → {{ t.endCity.name }} · ~{{ t.distanceKm }} км (~{{ t.travelHours }} ч)</span>
+              <span class="inline-flex items-center gap-1">
+                <AppIcon name="map-pin" :size="13" class="text-wine" />
+                <span>{{ t.startCity.name }} → {{ t.endCity.name }} · ~{{ t.distanceKm }} км (~{{ t.travelHours }} ч)</span>
+              </span>
               <!-- US-1.6 Иконки состава -->
-              <span class="flex items-center gap-1.5 text-sm">
-                <span v-if="t.includedServiceCodes?.includes('flight')" title="Перелёт включён">✈️</span>
-                <span v-if="t.includedServiceCodes?.includes('transfer')" title="Трансфер включён">🚐</span>
-                <span v-if="t.includedServiceCodes?.includes('accommodation')" title="Проживание включено">🏠</span>
+              <span class="flex items-center gap-2 text-stone-600">
+                <span v-if="t.includedServiceCodes?.includes('flight')" title="Перелёт включён"><AppIcon name="plane" :size="15" /></span>
+                <span v-if="t.includedServiceCodes?.includes('transfer')" title="Трансфер включён"><AppIcon name="bus" :size="15" /></span>
+                <span v-if="t.includedServiceCodes?.includes('accommodation')" title="Проживание включено"><AppIcon name="home" :size="15" /></span>
               </span>
             </div>
             <h2 class="font-serif text-xl font-bold text-stone-900">{{ t.title }}</h2>

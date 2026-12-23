@@ -75,4 +75,9 @@ final class TripOrderParticipant
     {
         $this->isPaid = true;
     }
+
+    public function updateFinalPrice(float $finalPrice): void
+    {
+        $this->finalPrice = $finalPrice;
+    }
 }

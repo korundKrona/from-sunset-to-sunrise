@@ -9,7 +9,7 @@ defineEmits(['go-home', 'go-catalog', 'go-wizard', 'go-admin']);
         <span class="w-8 h-8 rounded-lg bg-wine text-white font-serif font-bold flex items-center justify-center text-sm">О</span>
         <div class="text-left leading-tight">
           <span class="font-serif font-bold text-lg tracking-tight text-stone-900 block">От заказа до рассвета</span>
-          <span class="text-[10px] uppercase tracking-[0.18em] text-stone-500 block -mt-0.5">From Sunset to Sunrise</span>
+          <span class="text-[10px] uppercase tracking-[0.18em] text-stone-500 block -mt-0.5">From Order to Sunrise</span>
         </div>
       </button>
 

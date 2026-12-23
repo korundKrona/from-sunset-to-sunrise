@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Application\TourManagement\UseCase;
 
+use App\Application\TourManagement\Domain\Enum\TripOrderStatus;
 use App\Application\TourManagement\DTO\TripOrderResponse;
+use App\Application\TourManagement\Exception\InvalidTourDataException;
 use App\Application\TourManagement\Exception\TripOrderNotFoundException;
 use App\Application\TourManagement\Port\Inbound\PayTripOrderUseCaseInterface;
 use App\Application\TourManagement\Port\Outbound\TripOrderRepositoryInterface;
@@ -23,7 +25,14 @@ final readonly class PayTripOrderUseCase implements PayTripOrderUseCaseInterface
             throw TripOrderNotFoundException::withInviteCode($inviteCode);
         }
 
+        if ($tripOrder->getStatus() !== TripOrderStatus::AWAITING_PAYMENT) {
+            throw new InvalidTourDataException('Order must be confirmed by the tour operator before payment.');
+        }
+
         $now = new \DateTimeImmutable();
+        if ($tripOrder->getPaymentDeadline() !== null && $tripOrder->getPaymentDeadline() < $now) {
+            throw new InvalidTourDataException('Payment deadline has expired.');
+        }
 
         if ($mode === 'split' && $participantId !== null) {
             $tripOrder->payParticipant($participantId, $now);

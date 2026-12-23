@@ -1,11 +1,14 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue';
-import { fetchUsers, fetchTours, fetchTourById, createTour, updateTour } from '../api/toursApi.js';
+import { fetchUsers, fetchTours, fetchTourById, createTour, updateTour, fetchTripOrders, confirmTripOrder } from '../api/toursApi.js';
+import { fmtRub } from '../utils/format.js';
 
 const emit = defineEmits(['back', 'created', 'open-tour']);
 
 const users = ref([]);
 const existingTours = ref([]);
+const tripOrders = ref([]);
+const confirmingOrderCode = ref('');
 const editingTourId = ref(null);
 const loadingTour = ref(false);
 const submitting = ref(false);
@@ -76,18 +79,34 @@ const form = reactive({
 
 const loadAdminData = async () => {
   try {
-    const [loadedUsers, loadedTours] = await Promise.all([
+    const [loadedUsers, loadedTours, loadedOrders] = await Promise.all([
       fetchUsers().catch(() => [{ id: 1, name: 'Altai Travel', role: 'tour_operator' }]),
       fetchTours().catch(() => []),
+      fetchTripOrders().catch(() => []),
     ]);
     users.value = loadedUsers;
     existingTours.value = loadedTours;
+    tripOrders.value = loadedOrders;
     const operator = users.value.find((u) => u.role === 'tour_operator');
     if (operator && !editingTourId.value) {
       form.operatorId = operator.id;
     }
   } catch {
     users.value = [{ id: 1, name: 'Altai Travel', role: 'tour_operator' }];
+  }
+};
+
+const handleConfirmOrder = async (inviteCode) => {
+  confirmingOrderCode.value = inviteCode;
+  error.value = '';
+  try {
+    const updated = await confirmTripOrder(inviteCode, Number(form.operatorId));
+    const idx = tripOrders.value.findIndex((o) => o.invite_code === inviteCode);
+    if (idx >= 0) tripOrders.value[idx] = updated;
+  } catch (err) {
+    error.value = err.message || 'Не удалось подтвердить заказ';
+  } finally {
+    confirmingOrderCode.value = '';
   }
 };
 
@@ -374,6 +393,50 @@ const submit = async () => {
         </button>
       </div>
     </div>
+
+    <!-- Заказы туристов (подтверждение туроператором) -->
+    <section class="bg-white rounded-3xl border border-stone-200/80 p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="font-serif text-lg font-bold text-stone-900">Заказы туристов ({{ tripOrders.length }})</h2>
+        <button type="button" @click="loadAdminData" class="text-xs font-semibold text-wine hover:underline cursor-pointer">
+          Обновить
+        </button>
+      </div>
+      <div v-if="tripOrders.length === 0" class="text-xs text-stone-500">Заказов пока нет.</div>
+      <div v-else class="space-y-2 max-h-64 overflow-y-auto pr-1">
+        <div
+          v-for="ord in tripOrders"
+          :key="ord.id"
+          class="p-3 rounded-2xl border border-stone-200 flex flex-wrap items-center justify-between gap-3 text-xs"
+        >
+          <div>
+            <div class="font-semibold text-stone-900">
+              Заказ #{{ ord.id }} · {{ ord.invite_code }} · Тур #{{ ord.tour_id }}
+            </div>
+            <div class="text-stone-500">
+              Статус: <strong>{{ ord.status }}</strong> · Участников: {{ ord.participants?.length || 0 }} · Сумма: <strong>{{ fmtRub(ord.total_price) }}</strong>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span v-if="ord.status === 'awaiting_payment'" class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 font-semibold">
+              Ожидает оплаты (30 мин)
+            </span>
+            <span v-else-if="ord.status === 'confirmed'" class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold">
+              Оплачен и подтверждён
+            </span>
+            <button
+              v-else-if="ord.status === 'collecting_approvals'"
+              type="button"
+              :disabled="confirmingOrderCode === ord.invite_code"
+              @click="handleConfirmOrder(ord.invite_code)"
+              class="px-3.5 py-1.5 rounded-xl bg-wine hover:bg-wine-dark disabled:opacity-50 text-white font-semibold cursor-pointer"
+            >
+              {{ confirmingOrderCode === ord.invite_code ? 'Подтверждение...' : 'Подтвердить заказ' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- Список существующих туров для редактирования -->
     <section v-if="existingTours.length" class="bg-white rounded-3xl border border-stone-200/80 p-5 space-y-3">

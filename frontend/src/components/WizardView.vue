@@ -3,6 +3,7 @@ import { ref, reactive, computed, onMounted } from 'vue';
 import { fetchUsers, createTripOrder } from '../api/toursApi.js';
 import { fmtRub } from '../utils/format.js';
 import YandexCityPickerModal from './YandexCityPickerModal.vue';
+import AppIcon from './AppIcon.vue';
 
 const props = defineProps({
   tour: { type: Object, required: true },
@@ -286,7 +287,10 @@ const createTemporaryBooking = async () => {
           <div class="p-4 rounded-2xl border border-stone-200 space-y-3">
             <div class="flex items-center justify-between gap-3">
               <div>
-                <div class="text-sm font-semibold text-stone-900">1️⃣ Трансфер до места отправки</div>
+                <div class="text-sm font-semibold text-stone-900 inline-flex items-center gap-1.5">
+                  <AppIcon name="bus" :size="15" class="text-wine" />
+                  <span>1. Трансфер до места отправки</span>
+                </div>
                 <div class="text-xs text-stone-500">{{ fmtRub(config.transfer.pricePerPerson) }} / чел.</div>
               </div>
               <div class="flex gap-2">
@@ -332,14 +336,16 @@ const createTemporaryBooking = async () => {
                   <button
                     type="button"
                     @click="cityPickerOpen = true"
-                    class="px-3 py-1.5 rounded-lg bg-wine text-white font-semibold cursor-pointer"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-wine text-white font-semibold cursor-pointer"
                   >
-                    📍 Выбрать на Яндекс Карте
+                    <AppIcon name="map-pin" :size="13" />
+                    <span>Выбрать на Яндекс Карте</span>
                   </button>
                 </div>
               </div>
-              <div v-if="config.transfer.passengers === 1" class="sm:col-span-2 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2.5">
-                💡 На одного: добавляется к остальным, остальные места открыты для других клиентов.
+              <div v-if="config.transfer.passengers === 1" class="sm:col-span-2 flex items-center gap-2 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2.5">
+                <AppIcon name="users" :size="14" />
+                <span>На одного: добавляется к остальным, остальные места открыты для других клиентов.</span>
               </div>
             </div>
           </div>
@@ -347,7 +353,10 @@ const createTemporaryBooking = async () => {
           <!-- 2. Авиа -->
           <div class="p-4 rounded-2xl border border-stone-200 flex items-center justify-between gap-3">
             <div>
-              <div class="text-sm font-semibold text-stone-900">2️⃣ Авиа</div>
+              <div class="text-sm font-semibold text-stone-900 inline-flex items-center gap-1.5">
+                <AppIcon name="plane" :size="15" class="text-wine" />
+                <span>2. Авиа</span>
+              </div>
               <div class="text-xs text-stone-500">
                 <span v-if="config.flight.enabled">{{ config.flight.title }} · {{ fmtRub(config.flight.pricePerPerson) }} / чел.</span>
                 <span v-else>{{ fmtRub(config.flight.pricePerPerson) }} × {{ config.travelersCount }} чел.</span>
@@ -376,7 +385,10 @@ const createTemporaryBooking = async () => {
           <!-- 3. Проживание -->
           <div class="p-4 rounded-2xl border border-stone-200 flex items-center justify-between gap-3">
             <div>
-              <div class="text-sm font-semibold text-stone-900">3️⃣ Проживание</div>
+              <div class="text-sm font-semibold text-stone-900 inline-flex items-center gap-1.5">
+                <AppIcon name="home" :size="15" class="text-wine" />
+                <span>3. Проживание</span>
+              </div>
               <div class="text-xs text-stone-500">
                 <span v-if="config.accommodation.enabled">{{ config.accommodation.title }} · {{ fmtRub(config.accommodation.pricePerPerson) }} / чел.</span>
                 <span v-else>{{ fmtRub(config.accommodation.pricePerPerson) }} × {{ config.travelersCount }} чел.</span>
@@ -456,18 +468,20 @@ const createTemporaryBooking = async () => {
               <button
                 type="button"
                 @click="config.paymentMode = 'full'"
-                class="p-3 rounded-xl border font-semibold cursor-pointer"
+                class="inline-flex items-center justify-center gap-1.5 p-3 rounded-xl border font-semibold cursor-pointer"
                 :class="config.paymentMode === 'full' ? 'border-wine bg-wine-light text-wine' : 'border-stone-200'"
               >
-                💰 Полная оплата
+                <AppIcon name="wallet" :size="14" />
+                <span>Полная оплата</span>
               </button>
               <button
                 type="button"
                 @click="config.paymentMode = 'split'"
-                class="p-3 rounded-xl border font-semibold cursor-pointer"
+                class="inline-flex items-center justify-center gap-1.5 p-3 rounded-xl border font-semibold cursor-pointer"
                 :class="config.paymentMode === 'split' ? 'border-wine bg-wine-light text-wine' : 'border-stone-200'"
               >
-                👥 Сплит оплата
+                <AppIcon name="users" :size="14" />
+                <span>Сплит оплата</span>
               </button>
             </div>
           </div>
@@ -534,7 +548,10 @@ const createTemporaryBooking = async () => {
     <div v-if="flightModalOpen" class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
       <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-xl">
         <div class="flex items-center justify-between">
-          <h3 class="font-serif text-xl font-bold text-stone-900">✈️ Выбор авиабилета (демо)</h3>
+          <h3 class="font-serif text-xl font-bold text-stone-900 inline-flex items-center gap-2">
+            <AppIcon name="plane" :size="18" class="text-wine" />
+            <span>Выбор авиабилета (демо)</span>
+          </h3>
           <button @click="flightModalOpen = false" class="text-stone-400 hover:text-stone-700 cursor-pointer">✕</button>
         </div>
         <div class="space-y-2.5">
@@ -560,7 +577,10 @@ const createTemporaryBooking = async () => {
     <div v-if="housingModalOpen" class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
       <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-xl">
         <div class="flex items-center justify-between">
-          <h3 class="font-serif text-xl font-bold text-stone-900">🏠 Выбор проживания (демо)</h3>
+          <h3 class="font-serif text-xl font-bold text-stone-900 inline-flex items-center gap-2">
+            <AppIcon name="home" :size="18" class="text-wine" />
+            <span>Выбор проживания (демо)</span>
+          </h3>
           <button @click="housingModalOpen = false" class="text-stone-400 hover:text-stone-700 cursor-pointer">✕</button>
         </div>
         <div class="space-y-2.5">

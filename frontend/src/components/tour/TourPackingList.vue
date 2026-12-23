@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { CATEGORY_META, PACKING_STATUS_META } from '../../utils/format.js';
+import AppIcon from '../AppIcon.vue';
 
 const props = defineProps({
   packingList: { type: Array, default: () => [] },
@@ -80,14 +81,16 @@ const printPackingList = () => {
       <button
         type="button"
         @click="printPackingList"
-        class="px-3.5 py-1.5 rounded-xl border border-stone-200 bg-white hover:border-wine text-xs font-semibold text-stone-700 hover:text-wine transition cursor-pointer"
+        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-stone-200 bg-white hover:border-wine text-xs font-semibold text-stone-700 hover:text-wine transition cursor-pointer"
       >
-        🖨️ Распечатать
+        <AppIcon name="printer" :size="14" />
+        <span>Распечатать</span>
       </button>
     </div>
 
-    <div v-if="weatherNotice" class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs">
-      🌤 {{ weatherNotice }}
+    <div v-if="weatherNotice" class="flex items-center gap-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs">
+      <AppIcon name="sun" :size="14" class="text-amber-700" />
+      <span>{{ weatherNotice }}</span>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">

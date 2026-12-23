@@ -1,5 +1,6 @@
 <script setup>
 import { ref, onMounted, onBeforeUnmount, watch } from 'vue';
+import AppIcon from './AppIcon.vue';
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -175,8 +176,13 @@ onBeforeUnmount(() => {
   <div v-if="open" class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 space-y-4 shadow-xl">
       <div class="flex items-center justify-between">
-        <h3 class="font-serif text-xl font-bold text-stone-900">📍 Выбор города на Яндекс Карте</h3>
-        <button @click="emit('close')" class="text-stone-400 hover:text-stone-700 cursor-pointer">✕</button>
+        <h3 class="font-serif text-xl font-bold text-stone-900 inline-flex items-center gap-2">
+          <AppIcon name="map-pin" :size="18" class="text-wine" />
+          <span>Выбор города на Яндекс Карте</span>
+        </h3>
+        <button @click="emit('close')" class="text-stone-400 hover:text-stone-700 cursor-pointer">
+          <AppIcon name="x" :size="16" />
+        </button>
       </div>
 
       <form @submit.prevent="searchCityOnMap" class="flex gap-2">

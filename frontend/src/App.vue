@@ -1,6 +1,6 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue';
-import { fetchTours, fetchTourById, fetchTourReviews, normalizeTourDetail } from './api/toursApi.js';
+import { fetchTours, fetchTourById, fetchTourReviews, fetchTripOrder, normalizeTourDetail } from './api/toursApi.js';
 import AppHeader from './components/AppHeader.vue';
 import LightboxModal from './components/LightboxModal.vue';
 import CatalogView from './components/CatalogView.vue';
@@ -54,7 +54,22 @@ const loadTours = async () => {
   }
 };
 
-onMounted(loadTours);
+onMounted(async () => {
+  const params = new URLSearchParams(window.location.search);
+  const orderCode = params.get('order');
+  if (orderCode) {
+    try {
+      const order = await fetchTripOrder(orderCode);
+      const detail = await fetchTourById(order.tour_id);
+      activeOrder.value = order;
+      activeTour.value = normalizeTourDetail(detail);
+      screen.value = 'checkout';
+    } catch (err) {
+      error.value = err.message || 'Заказ по ссылке не найден';
+    }
+  }
+  await loadTours();
+});
 
 const openLightbox = (images, index = 0) => {
   lightbox.images = images;
@@ -87,6 +102,7 @@ const startWizard = () => {
 const onOrderCreated = async (order) => {
   activeOrder.value = order;
   screen.value = 'checkout';
+  window.history.replaceState({}, '', `/?order=${encodeURIComponent(order.invite_code)}`);
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (activeTour.value?.id) {
     try {
@@ -105,13 +121,17 @@ const updateSearch = (payload) => {
   Object.assign(search, payload);
   loadTours();
 };
+const goHome = () => {
+  window.history.replaceState({}, '', '/');
+  screen.value = 'catalog';
+};
 </script>
 
 <template>
   <div class="min-h-screen flex flex-col">
     <AppHeader
-      @go-home="screen = 'catalog'"
-      @go-catalog="screen = 'catalog'"
+      @go-home="goHome"
+      @go-catalog="goHome"
       @go-wizard="screen = 'wizard'"
       @go-admin="screen = 'admin'"
     />

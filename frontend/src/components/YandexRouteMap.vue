@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
+import AppIcon from './AppIcon.vue';
 
 const props = defineProps({
   routePolyline: { type: Array, default: () => [] },
@@ -208,17 +209,19 @@ onBeforeUnmount(() => {
 
     <div
       v-if="!hasAnyCoords"
-      class="p-4 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-700"
+      class="flex items-center gap-2 p-4 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-700"
     >
-      ⚠ Ошибка построения маршрута: у тура не указаны координаты трассы и точек посадки.
+      <AppIcon name="alert" :size="15" />
+      <span>Ошибка построения маршрута: у тура не указаны координаты трассы и точек посадки.</span>
     </div>
 
     <template v-else>
       <div
         v-if="!hasEnoughCoords"
-        class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800"
+        class="flex items-center gap-2 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800"
       >
-        ⚠ Указана только одна координата — линия маршрута не может быть построена, отображена только метка на карте.
+        <AppIcon name="alert" :size="15" />
+        <span>Указана только одна координата — линия маршрута не может быть построена, отображена только метка на карте.</span>
       </div>
 
       <div

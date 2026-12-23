@@ -29,6 +29,17 @@ final readonly class DoctrineTripOrderRepository implements TripOrderRepositoryI
         return $entity?->toDomain();
     }
 
+    public function findAll(): array
+    {
+        /** @var list<TripOrderEntity> $entities */
+        $entities = $this->entityManager->getRepository(TripOrderEntity::class)->findBy([], ['id' => 'DESC']);
+
+        return array_map(
+            static fn (TripOrderEntity $entity): TripOrder => $entity->toDomain(),
+            $entities,
+        );
+    }
+
     public function save(TripOrder $tripOrder): TripOrder
     {
         if ($tripOrder->getId() !== null) {
@@ -52,6 +63,24 @@ final readonly class DoctrineTripOrderRepository implements TripOrderRepositoryI
                                 ? $this->entityManager->getReference(PickupPointEntity::class, $dp->getPickupPointId())
                                 : null
                         );
+                    }
+                }
+                foreach ($tripOrder->getParticipants() as $dp) {
+                    if ($dp->getId() === null) {
+                        $pickupPoint = $dp->getPickupPointId() !== null
+                            ? $this->entityManager->getReference(PickupPointEntity::class, $dp->getPickupPointId())
+                            : null;
+                        $existing->addParticipant(new TripOrderParticipantEntity(
+                            tripOrder: $existing,
+                            pickupPoint: $pickupPoint,
+                            name: $dp->getName(),
+                            finalPrice: $dp->getFinalPrice(),
+                            isApproved: $dp->isApproved(),
+                            isPaid: $dp->isPaid(),
+                            userId: $dp->getUserId(),
+                            passportData: $dp->getPassportData(),
+                            inviteToken: $dp->getInviteToken(),
+                        ));
                     }
                 }
                 $this->entityManager->flush();
