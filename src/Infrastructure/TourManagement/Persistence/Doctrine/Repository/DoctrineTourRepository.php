@@ -6,7 +6,9 @@ namespace App\Infrastructure\TourManagement\Persistence\Doctrine\Repository;
 
 use App\Application\Common\Domain\ValueObject\GeoPoint;
 use App\Application\Common\Exception\UserNotFoundException;
+use App\Application\TourManagement\Domain\Model\PickupPoint;
 use App\Application\TourManagement\Domain\Model\Tour;
+use App\Application\TourManagement\Exception\TourNotFoundException;
 use App\Application\TourManagement\Port\Outbound\TourRepositoryInterface;
 use App\Infrastructure\Common\Persistence\Doctrine\Entity\CityEntity;
 use App\Infrastructure\Common\Persistence\Doctrine\Entity\UserEntity;
@@ -30,6 +32,30 @@ final readonly class DoctrineTourRepository implements TourRepositoryInterface
         $entity = $this->entityManager->find(TourEntity::class, $id);
 
         return $entity?->toDomain();
+    }
+
+    public function addPickupPoint(int $tourId, PickupPoint $pickupPoint): PickupPoint
+    {
+        $tourEntity = $this->entityManager->find(TourEntity::class, $tourId);
+        if ($tourEntity === null) {
+            throw TourNotFoundException::withId($tourId);
+        }
+
+        $pointEntity = new PickupPointEntity(
+            tour: $tourEntity,
+            cityName: $pickupPoint->getCityName(),
+            lat: $pickupPoint->getCoordinates()->lat,
+            lng: $pickupPoint->getCoordinates()->lng,
+            priceModifier: $pickupPoint->getPriceModifier(),
+            addedMinutes: $pickupPoint->getAddedMinutes(),
+        );
+
+        $tourEntity->addPickupPoint($pointEntity);
+        $tourEntity->appendRoutePoint($pickupPoint->getCoordinates()->lat, $pickupPoint->getCoordinates()->lng);
+        $this->entityManager->persist($pointEntity);
+        $this->entityManager->flush();
+
+        return $pointEntity->toDomain();
     }
 
     public function save(Tour $tour): Tour
@@ -82,6 +108,7 @@ final readonly class DoctrineTourRepository implements TourRepositoryInterface
                 weatherNotice: $tour->getWeatherNotice(),
                 rating: $tour->getRating(),
                 reviewsCount: $tour->getReviewsCount(),
+                extraOptions: $tour->getExtraOptions(),
             );
             $this->entityManager->flush();
         } else {
@@ -110,6 +137,7 @@ final readonly class DoctrineTourRepository implements TourRepositoryInterface
                 weatherNotice: $tour->getWeatherNotice(),
                 rating: $tour->getRating(),
                 reviewsCount: $tour->getReviewsCount(),
+                extraOptions: $tour->getExtraOptions(),
             );
             $this->entityManager->persist($entity);
         }

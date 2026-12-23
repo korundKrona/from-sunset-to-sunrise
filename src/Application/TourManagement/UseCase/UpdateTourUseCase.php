@@ -20,6 +20,7 @@ use App\Application\TourManagement\DTO\IncludedServiceDTO;
 use App\Application\TourManagement\DTO\PackingItemDTO;
 use App\Application\TourManagement\DTO\TourActivityDTO;
 use App\Application\TourManagement\DTO\TourDayDTO;
+use App\Application\TourManagement\DTO\TourExtraOptionDTO;
 use App\Application\TourManagement\DTO\TourResponseDTO;
 use App\Application\TourManagement\DTO\UpdateTourCommand;
 use App\Application\TourManagement\Exception\TourCreationForbiddenException;
@@ -152,6 +153,14 @@ final readonly class UpdateTourUseCase implements UpdateTourUseCaseInterface
             includedServiceItems: $includedServiceItems,
             days: $days,
             packingItems: $packingItems,
+            extraOptions: array_map(
+                static fn (TourExtraOptionDTO $opt): array => [
+                    'code' => $opt->code,
+                    'title' => $opt->title,
+                    'price' => $opt->price,
+                ],
+                $command->extraOptions,
+            ),
         );
 
         $savedTour = $this->tourRepository->save($tour);

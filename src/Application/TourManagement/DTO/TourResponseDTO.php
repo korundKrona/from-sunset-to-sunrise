@@ -22,6 +22,7 @@ final readonly class TourResponseDTO
      * @param list<string> $galleryUrls
      * @param list<TourDayDTO> $days
      * @param list<PackingItemDTO> $packingItems
+     * @param list<TourExtraOptionDTO> $extraOptions
      */
     public function __construct(
         public ?int $id,
@@ -52,6 +53,7 @@ final readonly class TourResponseDTO
         public int $reviewsCount = 0,
         public array $days = [],
         public array $packingItems = [],
+        public array $extraOptions = [],
     ) {
     }
 
@@ -108,6 +110,14 @@ final readonly class TourResponseDTO
             packingItems: array_map(
                 static fn (PackingItem $item): PackingItemDTO => PackingItemDTO::from($item),
                 $tour->getPackingItems(),
+            ),
+            extraOptions: array_map(
+                static fn (array $opt): TourExtraOptionDTO => new TourExtraOptionDTO(
+                    code: $opt['code'],
+                    title: $opt['title'],
+                    price: (float) $opt['price'],
+                ),
+                $tour->getExtraOptions(),
             ),
         );
     }

@@ -18,6 +18,7 @@ final class Tour
      * @param list<IncludedService> $includedServiceItems
      * @param list<TourDay> $days
      * @param list<PackingItem> $packingItems
+     * @param list<array{code: string, title: string, price: float}> $extraOptions
      */
     public function __construct(
         private ?int $id,
@@ -49,6 +50,7 @@ final class Tour
         private array $includedServiceItems = [],
         private array $days = [],
         private array $packingItems = [],
+        private array $extraOptions = [],
     ) {
         if (trim($title) === '') {
             throw new InvalidTourDataException('Tour title cannot be empty.');
@@ -223,5 +225,13 @@ final class Tour
     public function getPackingItems(): array
     {
         return $this->packingItems;
+    }
+
+    /**
+     * @return list<array{code: string, title: string, price: float}>
+     */
+    public function getExtraOptions(): array
+    {
+        return $this->extraOptions;
     }
 }

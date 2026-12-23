@@ -35,6 +35,25 @@ final readonly class DoctrineTripOrderRepository implements TripOrderRepositoryI
             $existing = $this->entityManager->find(TripOrderEntity::class, $tripOrder->getId());
             if ($existing !== null) {
                 $existing->updateFromDomain($tripOrder);
+                $byId = [];
+                foreach ($tripOrder->getParticipants() as $dp) {
+                    if ($dp->getId() !== null) {
+                        $byId[$dp->getId()] = $dp;
+                    }
+                }
+                foreach ($existing->getParticipants() as $ep) {
+                    $pId = $ep->getId();
+                    if ($pId !== null && isset($byId[$pId])) {
+                        $dp = $byId[$pId];
+                        $ep->setApproved($dp->isApproved());
+                        $ep->setFinalPrice($dp->getFinalPrice());
+                        $ep->setPickupPoint(
+                            $dp->getPickupPointId() !== null
+                                ? $this->entityManager->getReference(PickupPointEntity::class, $dp->getPickupPointId())
+                                : null
+                        );
+                    }
+                }
                 $this->entityManager->flush();
 
                 return $existing->toDomain();

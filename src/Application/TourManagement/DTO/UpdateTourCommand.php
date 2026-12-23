@@ -16,6 +16,7 @@ final readonly class UpdateTourCommand
      * @param list<IncludedServiceDTO> $includedServiceItems
      * @param list<TourDayDTO> $days
      * @param list<PackingItemDTO> $packingItems
+     * @param list<TourExtraOptionDTO> $extraOptions
      */
     public function __construct(
         public int $tourId,
@@ -47,6 +48,7 @@ final readonly class UpdateTourCommand
         public array $includedServiceItems = [],
         public array $days = [],
         public array $packingItems = [],
+        public array $extraOptions = [],
     ) {
     }
 }

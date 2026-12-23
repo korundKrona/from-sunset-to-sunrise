@@ -77,6 +77,21 @@ class TripOrderParticipantEntity
         $this->isPaid = $isPaid;
     }
 
+    public function setApproved(bool $isApproved): void
+    {
+        $this->isApproved = $isApproved;
+    }
+
+    public function setPickupPoint(?PickupPointEntity $pickupPoint): void
+    {
+        $this->pickupPoint = $pickupPoint;
+    }
+
+    public function setFinalPrice(float $finalPrice): void
+    {
+        $this->finalPrice = number_format($finalPrice, 2, '.', '');
+    }
+
     public function toDomain(): TripOrderParticipant
     {
         return new TripOrderParticipant(

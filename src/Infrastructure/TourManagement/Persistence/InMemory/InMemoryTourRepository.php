@@ -21,6 +21,17 @@ final class InMemoryTourRepository implements TourRepositoryInterface
         return $this->tours[$id] ?? null;
     }
 
+    public function addPickupPoint(int $tourId, PickupPoint $pickupPoint): PickupPoint
+    {
+        return new PickupPoint(
+            id: $pickupPoint->getId() ?? $this->nextPickupPointId++,
+            cityName: $pickupPoint->getCityName(),
+            coordinates: $pickupPoint->getCoordinates(),
+            priceModifier: $pickupPoint->getPriceModifier(),
+            addedMinutes: $pickupPoint->getAddedMinutes(),
+        );
+    }
+
     public function save(Tour $tour): Tour
     {
         $tourId = $tour->getId() ?? $this->nextTourId++;

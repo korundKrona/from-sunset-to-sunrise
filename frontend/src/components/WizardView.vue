@@ -2,6 +2,7 @@
 import { ref, reactive, computed, onMounted } from 'vue';
 import { fetchUsers, createTripOrder } from '../api/toursApi.js';
 import { fmtRub } from '../utils/format.js';
+import YandexCityPickerModal from './YandexCityPickerModal.vue';
 
 const props = defineProps({
   tour: { type: Object, required: true },
@@ -13,6 +14,28 @@ const stepIdx = ref(0);
 const users = ref([]);
 const submitting = ref(false);
 const error = ref('');
+const flightModalOpen = ref(false);
+const housingModalOpen = ref(false);
+const cityPickerOpen = ref(false);
+
+const onCityPicked = ({ cityName, lat, lng }) => {
+  config.transfer.customCity = cityName;
+  config.transfer.customLat = lat;
+  config.transfer.customLng = lng;
+  cityPickerOpen.value = false;
+};
+
+const DEMO_FLIGHTS = [
+  { id: 'f1', title: 'S7 Airlines S7-2501 · 06:40 → 08:15 (Багаж 23 кг)', price: 11500 },
+  { id: 'f2', title: 'Аэрофлот SU-1462 · 10:20 → 12:00 (Комфорт)', price: 14200 },
+  { id: 'f3', title: 'Победа DP-412 · 14:15 → 15:50 (Ручная кладь)', price: 7900 },
+];
+
+const DEMO_HOUSING = [
+  { id: 'h1', title: 'Турбаза «Чуя» · Домик стандарт (★ 4.7)', price: 6000 },
+  { id: 'h2', title: 'Глэмпинг «Катунь» · Панорамный купол (★ 4.9)', price: 10500 },
+  { id: 'h3', title: 'Отель «Алтай Резорт» · Номер полулюкс (★ 4.8)', price: 14000 },
+];
 
 const steps = [
   { key: 'offer', title: '1. Настройка тура', hint: 'Выберите опции, количество дней, гида и путешественников' },
@@ -20,22 +43,20 @@ const steps = [
   { key: 'participants', title: '3. Участники заказа', hint: 'Добавьте зарегистрированных друзей, паспортные данные или сплит-ссылку' },
 ];
 
-const tourOptionsCatalog = [
-  { code: 'meals', title: 'Питание (завтраки и ужины)', price: 3500 },
-  { code: 'hot_tub', title: 'Сибирский банный чан', price: 2500 },
-  { code: 'snowmobile', title: 'Снегоходная прогулка (опция)', price: 5500 },
-  { code: 'guide', title: 'Персональный гид', price: 4000 },
-];
+const tourOptionsCatalog = computed(() => props.tour.extraOptions || []);
 
 const config = reactive({
   departureDate: props.search.startDate || '2026-07-10',
   daysCount: 3,
   travelersCount: Math.max(1, (props.search.adults || 1) + (props.search.children || 0)),
-  selectedOptionCodes: ['meals', 'guide'],
+  selectedOptionCodes: [],
   transfer: {
     enabled: true,
     passengers: Math.max(1, (props.search.adults || 1) + (props.search.children || 0)),
     pickupPointId: null,
+    customCity: '',
+    customLat: 54.7586,
+    customLng: 83.1069,
     pricePerPerson: 2000,
   },
   flight: {
@@ -119,7 +140,7 @@ const addParticipant = () => {
 };
 
 const selectedOptionsList = computed(() =>
-  tourOptionsCatalog.filter((o) => config.selectedOptionCodes.includes(o.code))
+  tourOptionsCatalog.value.filter((o) => config.selectedOptionCodes.includes(o.code))
 );
 
 const transferPrice = computed(() =>
@@ -147,10 +168,16 @@ const createTemporaryBooking = async () => {
   error.value = '';
   try {
     const organizer = config.participants.find((p) => p.userId !== null) || { userId: 2 };
+    const isCustomPickup = config.transfer.enabled && config.transfer.pickupPointId === '__custom__';
+    const numericPickupId = config.transfer.enabled && !isCustomPickup ? config.transfer.pickupPointId : null;
+
     const order = await createTripOrder({
       tourId: Number(props.tour.id),
       userId: Number(organizer.userId || 2),
-      pickupPointId: config.transfer.enabled ? config.transfer.pickupPointId : null,
+      pickupPointId: numericPickupId,
+      customPickupCity: isCustomPickup ? config.transfer.customCity.trim() || null : null,
+      customPickupLat: isCustomPickup ? Number(config.transfer.customLat) : null,
+      customPickupLng: isCustomPickup ? Number(config.transfer.customLng) : null,
       travelersCount: Number(config.travelersCount),
       daysCount: Number(config.daysCount),
       departureDate: config.departureDate || null,
@@ -227,7 +254,10 @@ const createTemporaryBooking = async () => {
           </div>
 
           <div class="space-y-2">
-            <div class="text-xs font-semibold text-stone-600">Опции тура</div>
+            <div class="text-xs font-semibold text-stone-600">Опции тура (настроены туроператором)</div>
+            <div v-if="tourOptionsCatalog.length === 0" class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200 text-xs text-stone-500">
+              Туроператор не добавил дополнительных опций для этого тура — можно сразу перейти к следующему шагу.
+            </div>
             <div
               v-for="opt in tourOptionsCatalog"
               :key="opt.code"
@@ -280,17 +310,33 @@ const createTemporaryBooking = async () => {
             </div>
             <div v-if="config.transfer.enabled" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-stone-100">
               <div>
-                <label class="block text-xs text-stone-500 mb-1">Мест в трансфере</label>
+                <label class="block text-xs text-stone-500 mb-1">Сколько человек поедут</label>
                 <input v-model.number="config.transfer.passengers" type="number" min="1" class="w-full rounded-xl border border-stone-200 px-3 py-1.5 text-xs" />
               </div>
-              <div v-if="tour.pickupPoints?.length">
-                <label class="block text-xs text-stone-500 mb-1">Точка посадки</label>
+              <div>
+                <label class="block text-xs text-stone-500 mb-1">Откуда забрать</label>
                 <select v-model="config.transfer.pickupPointId" class="w-full rounded-xl border border-stone-200 px-3 py-1.5 text-xs bg-white">
                   <option :value="null">Старт маршрута ({{ tour.startCity?.name }})</option>
-                  <option v-for="p in tour.pickupPoints" :key="p.id" :value="p.id">
+                  <option v-for="p in tour.pickupPoints || []" :key="p.id" :value="p.id">
                     {{ p.cityName }} ({{ p.priceModifier >= 0 ? '+' : '' }}{{ fmtRub(p.priceModifier) }})
                   </option>
+                  <option value="__custom__">Другой город (не из списка)...</option>
                 </select>
+              </div>
+              <div v-if="config.transfer.pickupPointId === '__custom__'" class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-2 p-3 rounded-xl bg-cream border border-stone-200">
+                <input v-model="config.transfer.customCity" placeholder="Введите город (напр. Бердск)" class="rounded-xl border border-stone-200 px-3 py-1.5 text-xs bg-white" />
+                <input v-model.number="config.transfer.customLat" type="number" step="0.0001" placeholder="Lat" class="rounded-xl border border-stone-200 px-3 py-1.5 text-xs bg-white" />
+                <input v-model.number="config.transfer.customLng" type="number" step="0.0001" placeholder="Lng" class="rounded-xl border border-stone-200 px-3 py-1.5 text-xs bg-white" />
+                <div class="sm:col-span-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-stone-500">
+                  <span>При подтверждении заказа эта точка автоматически добавится в маршрут тура.</span>
+                  <button
+                    type="button"
+                    @click="cityPickerOpen = true"
+                    class="px-3 py-1.5 rounded-lg bg-wine text-white font-semibold cursor-pointer"
+                  >
+                    📍 Выбрать на Яндекс Карте
+                  </button>
+                </div>
               </div>
               <div v-if="config.transfer.passengers === 1" class="sm:col-span-2 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2.5">
                 💡 На одного: добавляется к остальным, остальные места открыты для других клиентов.
@@ -302,7 +348,10 @@ const createTemporaryBooking = async () => {
           <div class="p-4 rounded-2xl border border-stone-200 flex items-center justify-between gap-3">
             <div>
               <div class="text-sm font-semibold text-stone-900">2️⃣ Авиа</div>
-              <div class="text-xs text-stone-500">{{ fmtRub(config.flight.pricePerPerson) }} × {{ config.travelersCount }} чел.</div>
+              <div class="text-xs text-stone-500">
+                <span v-if="config.flight.enabled">{{ config.flight.title }} · {{ fmtRub(config.flight.pricePerPerson) }} / чел.</span>
+                <span v-else>{{ fmtRub(config.flight.pricePerPerson) }} × {{ config.travelersCount }} чел.</span>
+              </div>
             </div>
             <div class="flex gap-2">
               <button
@@ -315,11 +364,11 @@ const createTemporaryBooking = async () => {
               </button>
               <button
                 type="button"
-                @click="config.flight.enabled = true"
+                @click="flightModalOpen = true"
                 class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
                 :class="config.flight.enabled ? 'bg-wine text-white' : 'bg-stone-100 text-stone-700'"
               >
-                Забронировать
+                {{ config.flight.enabled ? 'Изменить билет' : 'Забронировать' }}
               </button>
             </div>
           </div>
@@ -328,7 +377,10 @@ const createTemporaryBooking = async () => {
           <div class="p-4 rounded-2xl border border-stone-200 flex items-center justify-between gap-3">
             <div>
               <div class="text-sm font-semibold text-stone-900">3️⃣ Проживание</div>
-              <div class="text-xs text-stone-500">{{ fmtRub(config.accommodation.pricePerPerson) }} × {{ config.travelersCount }} чел.</div>
+              <div class="text-xs text-stone-500">
+                <span v-if="config.accommodation.enabled">{{ config.accommodation.title }} · {{ fmtRub(config.accommodation.pricePerPerson) }} / чел.</span>
+                <span v-else>{{ fmtRub(config.accommodation.pricePerPerson) }} × {{ config.travelersCount }} чел.</span>
+              </div>
             </div>
             <div class="flex gap-2">
               <button
@@ -341,11 +393,11 @@ const createTemporaryBooking = async () => {
               </button>
               <button
                 type="button"
-                @click="config.accommodation.enabled = true"
+                @click="housingModalOpen = true"
                 class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
                 :class="config.accommodation.enabled ? 'bg-wine text-white' : 'bg-stone-100 text-stone-700'"
               >
-                Забронировать
+                {{ config.accommodation.enabled ? 'Изменить жильё' : 'Забронировать' }}
               </button>
             </div>
           </div>
@@ -477,5 +529,65 @@ const createTemporaryBooking = async () => {
         </div>
       </aside>
     </div>
+
+    <!-- Демо модальное окно выбора авиабилетов -->
+    <div v-if="flightModalOpen" class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-xl">
+        <div class="flex items-center justify-between">
+          <h3 class="font-serif text-xl font-bold text-stone-900">✈️ Выбор авиабилета (демо)</h3>
+          <button @click="flightModalOpen = false" class="text-stone-400 hover:text-stone-700 cursor-pointer">✕</button>
+        </div>
+        <div class="space-y-2.5">
+          <div
+            v-for="f in DEMO_FLIGHTS"
+            :key="f.id"
+            class="p-4 rounded-2xl border border-stone-200 hover:border-wine flex items-center justify-between gap-3"
+          >
+            <div class="text-xs font-semibold text-stone-800">{{ f.title }}</div>
+            <button
+              type="button"
+              @click="config.flight.enabled = true; config.flight.title = f.title; config.flight.pricePerPerson = f.price; flightModalOpen = false"
+              class="px-4 py-2 rounded-xl bg-wine text-white text-xs font-semibold shrink-0 cursor-pointer"
+            >
+              {{ fmtRub(f.price) }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Демо модальное окно выбора проживания -->
+    <div v-if="housingModalOpen" class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-xl">
+        <div class="flex items-center justify-between">
+          <h3 class="font-serif text-xl font-bold text-stone-900">🏠 Выбор проживания (демо)</h3>
+          <button @click="housingModalOpen = false" class="text-stone-400 hover:text-stone-700 cursor-pointer">✕</button>
+        </div>
+        <div class="space-y-2.5">
+          <div
+            v-for="h in DEMO_HOUSING"
+            :key="h.id"
+            class="p-4 rounded-2xl border border-stone-200 hover:border-wine flex items-center justify-between gap-3"
+          >
+            <div class="text-xs font-semibold text-stone-800">{{ h.title }}</div>
+            <button
+              type="button"
+              @click="config.accommodation.enabled = true; config.accommodation.title = h.title; config.accommodation.pricePerPerson = h.price; housingModalOpen = false"
+              class="px-4 py-2 rounded-xl bg-wine text-white text-xs font-semibold shrink-0 cursor-pointer"
+            >
+              {{ fmtRub(h.price) }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <YandexCityPickerModal
+      :open="cityPickerOpen"
+      :initial-city="config.transfer.customCity"
+      :initial-lat="config.transfer.customLat"
+      :initial-lng="config.transfer.customLng"
+      @close="cityPickerOpen = false"
+      @confirm="onCityPicked"
+    />
   </div>
 </template>

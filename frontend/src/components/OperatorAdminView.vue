@@ -39,6 +39,12 @@ const form = reactive({
     { code: 'transfer', title: 'Трансфер на микроавтобусе', description: 'Туда и обратно' },
     { code: 'guide', title: 'Сопровождение гида', description: 'Опытный проводник' },
   ],
+  extraOptions: [
+    { code: 'meals', title: 'Питание (завтраки и ужины)', price: 3500 },
+    { code: 'hot_tub', title: 'Сибирский банный чан', price: 2500 },
+    { code: 'snowmobile', title: 'Снегоходная прогулка', price: 5500 },
+    { code: 'guide', title: 'Персональный гид', price: 4000 },
+  ],
   days: [
     {
       dayNumber: 1,
@@ -154,6 +160,11 @@ const startEditTour = async (tourId) => {
       title: s.title,
       description: s.description || '',
     }));
+    form.extraOptions = (detail.extraOptions || []).map((o) => ({
+      code: o.code,
+      title: o.title,
+      price: Number(o.price ?? 0),
+    }));
     form.days = (detail.days || []).map((d) => ({
       dayNumber: d.dayNumber,
       title: d.title,
@@ -221,6 +232,10 @@ const addPolylinePoint = () => {
 
 const addServiceItem = () => {
   form.includedServiceItems.push({ code: 'meals', title: '', description: '' });
+};
+
+const addExtraOption = () => {
+  form.extraOptions.push({ code: 'custom_option', title: '', price: 1500 });
 };
 
 const addDay = () => {
@@ -298,6 +313,11 @@ const submit = async () => {
         lng: Number(pt.lng),
       })),
       includedServiceItems: form.includedServiceItems,
+      extraOptions: form.extraOptions.map((o) => ({
+        code: o.code,
+        title: o.title,
+        price: Number(o.price),
+      })),
       days: form.days.map((d) => ({
         ...d,
         dayNumber: Number(d.dayNumber),
@@ -553,6 +573,17 @@ const submit = async () => {
           <input v-model="s.title" placeholder="Название" class="rounded-xl border border-stone-200 px-3 py-1.5 text-xs" />
           <input v-model="s.description" placeholder="Пояснение" class="rounded-xl border border-stone-200 px-3 py-1.5 text-xs" />
           <button type="button" @click="form.includedServiceItems.splice(idx, 1)" class="text-xs text-red-600 text-left cursor-pointer">Удалить</button>
+        </div>
+
+        <div class="pt-4 border-t border-stone-100 flex items-center justify-between">
+          <h3 class="text-sm font-semibold text-stone-800">Опции конструктора (добавляются туристом при заказе)</h3>
+          <button type="button" @click="addExtraOption" class="text-xs font-semibold text-wine hover:underline cursor-pointer">+ Опция</button>
+        </div>
+        <div v-for="(opt, idx) in form.extraOptions" :key="idx" class="grid grid-cols-1 sm:grid-cols-4 gap-2 items-center">
+          <input v-model="opt.code" placeholder="Код (hot_tub, meals...)" class="rounded-xl border border-stone-200 px-3 py-1.5 text-xs" />
+          <input v-model="opt.title" placeholder="Название опции" class="rounded-xl border border-stone-200 px-3 py-1.5 text-xs" />
+          <input v-model.number="opt.price" type="number" min="0" placeholder="Цена ₽" class="rounded-xl border border-stone-200 px-3 py-1.5 text-xs" />
+          <button type="button" @click="form.extraOptions.splice(idx, 1)" class="text-xs text-red-600 text-left cursor-pointer">Удалить</button>
         </div>
       </section>
 

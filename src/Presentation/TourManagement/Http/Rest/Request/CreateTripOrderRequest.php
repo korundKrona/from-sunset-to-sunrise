@@ -22,6 +22,12 @@ final readonly class CreateTripOrderRequest
         public int $userId,
         #[Assert\Positive]
         public ?int $pickupPointId = null,
+        #[Assert\Length(max: 255)]
+        public ?string $customPickupCity = null,
+        #[Assert\Range(min: -90, max: 90)]
+        public ?float $customPickupLat = null,
+        #[Assert\Range(min: -180, max: 180)]
+        public ?float $customPickupLng = null,
         #[Assert\Length(max: 64)]
         public ?string $inviteCode = null,
         #[Assert\Positive]

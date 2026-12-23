@@ -98,6 +98,7 @@ export function normalizeTourDetail(tour, reviewsData = null) {
     routePolyline: tour.routePolyline || [],
     pickupPoints: tour.pickupPoints || [],
     includedServices: tour.includedServices || [],
+    extraOptions: tour.extraOptions || [],
     itinerary: tour.days || [],
     packingList: tour.packingItems || [],
     rating: reviewsData ? Number(reviewsData.averageRating ?? tour.rating ?? 0) : Number(tour.rating ?? 0),
@@ -141,6 +142,13 @@ export async function payTripOrder(inviteCode, { mode = 'full', participantId = 
   return requestJson(`/api/v1/trip-orders/${encodeURIComponent(inviteCode)}/pay`, {
     method: 'POST',
     body: JSON.stringify({ mode, participantId }),
+  });
+}
+
+export async function approveTripOrder(inviteCode, payload) {
+  return requestJson(`/api/v1/trip-orders/${encodeURIComponent(inviteCode)}/approve`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
   });
 }
 

@@ -84,10 +84,21 @@ const startWizard = () => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 };
 
-const onOrderCreated = (order) => {
+const onOrderCreated = async (order) => {
   activeOrder.value = order;
   screen.value = 'checkout';
   window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (activeTour.value?.id) {
+    try {
+      const [detail, reviews] = await Promise.all([
+        fetchTourById(activeTour.value.id),
+        fetchTourReviews(activeTour.value.id).catch(() => null),
+      ]);
+      activeTour.value = normalizeTourDetail(detail, reviews);
+    } catch {
+      // ignore background refresh error
+    }
+  }
 };
 
 const updateSearch = (payload) => {

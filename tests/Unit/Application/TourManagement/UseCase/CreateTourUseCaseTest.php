@@ -148,6 +148,11 @@ final class CreateTourUseCaseTest extends TestCase
                 return null;
             }
 
+            public function addPickupPoint(int $tourId, PickupPoint $pickupPoint): PickupPoint
+            {
+                return $pickupPoint;
+            }
+
             public function save(Tour $tour): Tour
             {
                 $pickupPoints = array_map(

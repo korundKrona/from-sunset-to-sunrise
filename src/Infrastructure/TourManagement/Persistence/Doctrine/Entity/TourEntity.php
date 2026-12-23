@@ -100,6 +100,10 @@ class TourEntity
     #[ORM\Column(name: 'reviews_count', type: 'integer', options: ['default' => 0])]
     private int $reviewsCount = 0;
 
+    /** @var list<array{code: string, title: string, price: float}> */
+    #[ORM\Column(name: 'extra_options', type: 'json')]
+    private array $extraOptions = [];
+
     /** @var Collection<int, PickupPointEntity> */
     #[ORM\OneToMany(targetEntity: PickupPointEntity::class, mappedBy: 'tour', cascade: ['persist', 'remove'], orphanRemoval: true)]
     private Collection $pickupPoints;
@@ -121,6 +125,7 @@ class TourEntity
      * @param list<array{lat: float, lng: float}> $routePolyline
      * @param list<string> $includedServices
      * @param list<string> $galleryUrls
+     * @param list<array{code: string, title: string, price: float}> $extraOptions
      */
     public function __construct(
         UserEntity $operator,
@@ -147,6 +152,7 @@ class TourEntity
         ?string $weatherNotice = null,
         float $rating = 0.0,
         int $reviewsCount = 0,
+        array $extraOptions = [],
     ) {
         $this->operator = $operator;
         $this->title = $title;
@@ -172,6 +178,7 @@ class TourEntity
         $this->weatherNotice = $weatherNotice;
         $this->rating = number_format($rating, 2, '.', '');
         $this->reviewsCount = $reviewsCount;
+        $this->extraOptions = $extraOptions;
         $this->pickupPoints = new ArrayCollection();
         $this->includedServiceEntities = new ArrayCollection();
         $this->days = new ArrayCollection();
@@ -183,6 +190,11 @@ class TourEntity
         if (!$this->pickupPoints->contains($pickupPoint)) {
             $this->pickupPoints->add($pickupPoint);
         }
+    }
+
+    public function appendRoutePoint(float $lat, float $lng): void
+    {
+        $this->routePolyline[] = ['lat' => $lat, 'lng' => $lng];
     }
 
     public function addIncludedServiceEntity(TourIncludedServiceEntity $service): void
@@ -210,6 +222,7 @@ class TourEntity
      * @param list<array{lat: float, lng: float}> $routePolyline
      * @param list<string> $includedServices
      * @param list<string> $galleryUrls
+     * @param list<array{code: string, title: string, price: float}> $extraOptions
      */
     public function updateDetails(
         UserEntity $operator,
@@ -236,6 +249,7 @@ class TourEntity
         ?string $weatherNotice,
         float $rating,
         int $reviewsCount,
+        array $extraOptions = [],
     ): void {
         $this->operator = $operator;
         $this->title = $title;
@@ -261,6 +275,7 @@ class TourEntity
         $this->weatherNotice = $weatherNotice;
         $this->rating = number_format($rating, 2, '.', '');
         $this->reviewsCount = $reviewsCount;
+        $this->extraOptions = $extraOptions;
         $this->pickupPoints->clear();
         $this->includedServiceEntities->clear();
         $this->days->clear();
@@ -324,6 +339,7 @@ class TourEntity
             includedServiceItems: $includedServiceItems,
             days: $days,
             packingItems: $packingItems,
+            extraOptions: $this->extraOptions,
         );
     }
 

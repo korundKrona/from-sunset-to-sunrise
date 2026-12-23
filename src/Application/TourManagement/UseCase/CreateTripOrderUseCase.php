@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Application\TourManagement\UseCase;
 
+use App\Application\Common\Domain\ValueObject\GeoPoint;
 use App\Application\Common\Exception\UserNotFoundException;
 use App\Application\Common\Port\Outbound\UserRepositoryInterface;
 use App\Application\TourManagement\Domain\Enum\TripOrderStatus;
+use App\Application\TourManagement\Domain\Model\PickupPoint;
 use App\Application\TourManagement\Domain\Model\Tour;
 use App\Application\TourManagement\Domain\Model\TripOrder;
 use App\Application\TourManagement\Domain\Model\TripOrderParticipant;
@@ -44,6 +46,25 @@ final readonly class CreateTripOrderUseCase implements CreateTripOrderUseCaseInt
         $totalPrice = $this->calculateTotalPrice($tour, $command, $travelersCount);
         $inviteCode = $this->resolveInviteCode($command->inviteCode);
 
+        $resolvedPickupPointId = $command->pickupPointId;
+        if ($resolvedPickupPointId === null && $command->customPickupCity !== null && trim($command->customPickupCity) !== '') {
+            $newPoint = $this->tourRepository->addPickupPoint(
+                $command->tourId,
+                new PickupPoint(
+                    id: null,
+                    cityName: trim($command->customPickupCity),
+                    coordinates: new GeoPoint(
+                        $command->customPickupLat ?? 54.7586,
+                        $command->customPickupLng ?? 83.1069,
+                    ),
+                    priceModifier: 0.0,
+                    addedMinutes: 15,
+                ),
+            );
+            $resolvedPickupPointId = $newPoint->getId();
+            $tour = $this->tourRepository->findById($command->tourId) ?? $tour;
+        }
+
         $participantInputs = $command->participants;
         $hasOrganizer = false;
         foreach ($participantInputs as $p) {
@@ -57,10 +78,17 @@ final readonly class CreateTripOrderUseCase implements CreateTripOrderUseCaseInt
             array_unshift($participantInputs, [
                 'userId' => $command->userId,
                 'name' => $organizerUser->getName(),
-                'pickupPointId' => $command->pickupPointId,
+                'pickupPointId' => $resolvedPickupPointId,
                 'passportData' => null,
                 'splitInvite' => false,
             ]);
+        } elseif ($resolvedPickupPointId !== null) {
+            foreach ($participantInputs as &$p) {
+                if (($p['userId'] ?? null) === $command->userId && ($p['pickupPointId'] ?? null) === null) {
+                    $p['pickupPointId'] = $resolvedPickupPointId;
+                }
+            }
+            unset($p);
         }
 
         $participantCount = max(1, count($participantInputs));

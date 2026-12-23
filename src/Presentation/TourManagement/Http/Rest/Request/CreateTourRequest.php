@@ -16,6 +16,7 @@ final readonly class CreateTourRequest
      * @param list<CreateIncludedServiceRequest> $includedServiceItems
      * @param list<CreateTourDayRequest> $days
      * @param list<CreatePackingItemRequest> $packingItems
+     * @param list<CreateExtraOptionRequest> $extraOptions
      */
     public function __construct(
         #[Assert\Positive]
@@ -71,6 +72,8 @@ final readonly class CreateTourRequest
         public array $days = [],
         #[Assert\Valid]
         public array $packingItems = [],
+        #[Assert\Valid]
+        public array $extraOptions = [],
     ) {
     }
 }

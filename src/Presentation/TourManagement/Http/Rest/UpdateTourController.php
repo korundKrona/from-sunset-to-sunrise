@@ -10,9 +10,11 @@ use App\Application\TourManagement\DTO\IncludedServiceDTO;
 use App\Application\TourManagement\DTO\PackingItemDTO;
 use App\Application\TourManagement\DTO\TourActivityDTO;
 use App\Application\TourManagement\DTO\TourDayDTO;
+use App\Application\TourManagement\DTO\TourExtraOptionDTO;
 use App\Application\TourManagement\DTO\TourResponseDTO;
 use App\Application\TourManagement\DTO\UpdateTourCommand;
 use App\Application\TourManagement\Port\Inbound\UpdateTourUseCaseInterface;
+use App\Presentation\TourManagement\Http\Rest\Request\CreateExtraOptionRequest;
 use App\Presentation\TourManagement\Http\Rest\Request\CreateIncludedServiceRequest;
 use App\Presentation\TourManagement\Http\Rest\Request\CreatePackingItemRequest;
 use App\Presentation\TourManagement\Http\Rest\Request\CreatePickupPointRequest;
@@ -131,6 +133,14 @@ final class UpdateTourController extends AbstractController
                     seasonNote: $item->seasonNote,
                 ),
                 $request->packingItems,
+            ),
+            extraOptions: array_map(
+                static fn (CreateExtraOptionRequest $opt): TourExtraOptionDTO => new TourExtraOptionDTO(
+                    code: $opt->code,
+                    title: $opt->title,
+                    price: $opt->price,
+                ),
+                $request->extraOptions,
             ),
         );
 
