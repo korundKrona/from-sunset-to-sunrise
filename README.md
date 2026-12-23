@@ -11,6 +11,8 @@
 
 ## Документация
 
+* [Продуктовая документация к MVP (сценарии, процесс бронирования, структура экранов)](docs/mvp-product-doc.md)
+* [Презентация проекта (PPTX, 6 слайдов для защиты)](docs/ot-zakaza-do-rassveta-pitch.pptx)
 * [Архитектура бэкенда (Hexagonal Architecture, контексты, DTO, обработка ошибок)](docs/architecture.md)
 * [Технологический стек проекта](docs/tech-stack.md)
 * Swagger UI (после запуска): `http://localhost:18001/api/doc` (OpenAPI JSON: `http://localhost:18001/api/doc.json`)
