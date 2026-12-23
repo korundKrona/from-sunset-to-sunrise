@@ -1,0 +1,9 @@
+nelmio_api_doc:
+    documentation:
+        info:
+            title: FromSunsetToSunrise API
+            description: API for group tours and en-route pickup points
+            version: 1.0.0
+    areas:
+        path_patterns:
+            - ^/api/v1

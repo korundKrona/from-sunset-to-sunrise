@@ -9,3 +9,13 @@ services:
     _defaults:
         autowire: true
         autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Kernel.php'
+            - '../src/Migrations/'
+            - '../src/Application/Common/Domain/'
+            - '../src/Application/Common/DTO/'
+            - '../src/Application/Common/Exception/'
+            - '../src/Presentation/Common/Http/Rest/Request/'

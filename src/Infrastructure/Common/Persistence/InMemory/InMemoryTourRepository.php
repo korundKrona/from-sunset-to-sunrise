@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Infrastructure\Common\Persistence\InMemory;
+
+use App\Application\Common\Domain\Model\PickupPoint;
+use App\Application\Common\Domain\Model\Tour;
+use App\Application\Common\Port\Outbound\TourRepositoryInterface;
+
+final class InMemoryTourRepository implements TourRepositoryInterface
+{
+    private int $nextTourId = 1;
+    private int $nextPickupPointId = 1;
+
+    /** @var array<int, Tour> */
+    private array $tours = [];
+
+    public function save(Tour $tour): Tour
+    {
+        $tourId = $tour->getId() ?? $this->nextTourId++;
+
+        $pickupPoints = array_map(
+            fn (PickupPoint $point): PickupPoint => new PickupPoint(
+                id: $point->getId() ?? $this->nextPickupPointId++,
+                cityName: $point->getCityName(),
+                coordinates: $point->getCoordinates(),
+                priceModifier: $point->getPriceModifier(),
+                addedMinutes: $point->getAddedMinutes(),
+            ),
+            $tour->getPickupPoints(),
+        );
+
+        $savedTour = new Tour(
+            id: $tourId,
+            operatorId: $tour->getOperatorId(),
+            title: $tour->getTitle(),
+            description: $tour->getDescription(),
+            basePrice: $tour->getBasePrice(),
+            startCity: $tour->getStartCity(),
+            endCity: $tour->getEndCity(),
+            routePolyline: $tour->getRoutePolyline(),
+            pickupPoints: $pickupPoints,
+        );
+
+        $this->tours[$tourId] = $savedTour;
+
+        return $savedTour;
+    }
+}
