@@ -11,6 +11,10 @@ final readonly class CreateTripOrderRequest
     public function __construct(
         #[Assert\Positive]
         public int $tourId,
+        #[Assert\Positive]
+        public int $userId,
+        #[Assert\Positive]
+        public ?int $pickupPointId = null,
         #[Assert\Length(max: 64)]
         public ?string $inviteCode = null,
     ) {

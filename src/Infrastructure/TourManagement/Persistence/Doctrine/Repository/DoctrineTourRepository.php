@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\TourManagement\Persistence\Doctrine\Repository;
 
-use App\Application\TourManagement\Domain\Model\Tour;
 use App\Application\Common\Domain\ValueObject\GeoPoint;
 use App\Application\Common\Exception\UserNotFoundException;
+use App\Application\TourManagement\Domain\Model\Tour;
 use App\Application\TourManagement\Port\Outbound\TourRepositoryInterface;
 use App\Infrastructure\Common\Persistence\Doctrine\Entity\CityEntity;
-use App\Infrastructure\TourManagement\Persistence\Doctrine\Entity\PickupPointEntity;
-use App\Infrastructure\TourManagement\Persistence\Doctrine\Entity\TourEntity;
 use App\Infrastructure\Common\Persistence\Doctrine\Entity\UserEntity;
+use App\Infrastructure\TourManagement\Persistence\Doctrine\Entity\PickupPointEntity;
+use App\Infrastructure\TourManagement\Persistence\Doctrine\Entity\TourActivityEntity;
+use App\Infrastructure\TourManagement\Persistence\Doctrine\Entity\TourDayEntity;
+use App\Infrastructure\TourManagement\Persistence\Doctrine\Entity\TourEntity;
+use App\Infrastructure\TourManagement\Persistence\Doctrine\Entity\TourIncludedServiceEntity;
+use App\Infrastructure\TourManagement\Persistence\Doctrine\Entity\TourPackingItemEntity;
 use Doctrine\ORM\EntityManagerInterface;
 
 final readonly class DoctrineTourRepository implements TourRepositoryInterface
@@ -61,6 +65,18 @@ final readonly class DoctrineTourRepository implements TourRepositoryInterface
             availableSeats: $tour->getAvailableSeats(),
             onlinePayment: $tour->isOnlinePayment(),
             imageUrl: $tour->getImageUrl(),
+            shortDescription: $tour->getShortDescription(),
+            galleryUrls: $tour->getGalleryUrls(),
+            bookingMechanics: $tour->getBookingMechanics(),
+            offerType: $tour->getOfferType(),
+            bookedParticipants: $tour->getBookedParticipants(),
+            minParticipants: $tour->getMinParticipants(),
+            tourStatus: $tour->getTourStatus(),
+            durationText: $tour->getDurationText(),
+            terms: $tour->getTerms(),
+            weatherNotice: $tour->getWeatherNotice(),
+            rating: $tour->getRating(),
+            reviewsCount: $tour->getReviewsCount(),
         );
 
         foreach ($tour->getPickupPoints() as $pickupPoint) {
@@ -71,6 +87,54 @@ final readonly class DoctrineTourRepository implements TourRepositoryInterface
                 lng: $pickupPoint->getCoordinates()->lng,
                 priceModifier: $pickupPoint->getPriceModifier(),
                 addedMinutes: $pickupPoint->getAddedMinutes(),
+            ));
+        }
+
+        foreach ($tour->getIncludedServiceItems() as $service) {
+            $entity->addIncludedServiceEntity(new TourIncludedServiceEntity(
+                tour: $entity,
+                code: $service->getCode(),
+                title: $service->getTitle(),
+                description: $service->getDescription(),
+            ));
+        }
+
+        foreach ($tour->getDays() as $day) {
+            $dayEntity = new TourDayEntity(
+                tour: $entity,
+                dayNumber: $day->getDayNumber(),
+                title: $day->getTitle(),
+                departureTime: $day->getDepartureTime(),
+                arrivalLocation: $day->getArrivalLocation(),
+                arrivalTime: $day->getArrivalTime(),
+                cityPickupStatus: $day->getCityPickupStatus(),
+                cityPickupPrice: $day->getCityPickupPrice(),
+            );
+
+            foreach ($day->getActivities() as $activity) {
+                $dayEntity->addActivity(new TourActivityEntity(
+                    tourDay: $dayEntity,
+                    startTime: $activity->getStartTime(),
+                    endTime: $activity->getEndTime(),
+                    type: $activity->getType(),
+                    title: $activity->getTitle(),
+                    location: $activity->getLocation(),
+                    description: $activity->getDescription(),
+                    paymentStatus: $activity->getPaymentStatus(),
+                    price: $activity->getPrice(),
+                ));
+            }
+
+            $entity->addDay($dayEntity);
+        }
+
+        foreach ($tour->getPackingItems() as $item) {
+            $entity->addPackingItem(new TourPackingItemEntity(
+                tour: $entity,
+                category: $item->getCategory(),
+                title: $item->getTitle(),
+                status: $item->getStatus(),
+                seasonNote: $item->getSeasonNote(),
             ));
         }
 

@@ -22,4 +22,15 @@ final readonly class DoctrineUserRepository implements UserRepositoryInterface
 
         return $entity?->toDomain();
     }
+
+    public function findAll(): array
+    {
+        /** @var list<UserEntity> $entities */
+        $entities = $this->entityManager->getRepository(UserEntity::class)->findBy([], ['id' => 'ASC']);
+
+        return array_map(
+            static fn (UserEntity $entity): User => $entity->toDomain(),
+            $entities,
+        );
+    }
 }

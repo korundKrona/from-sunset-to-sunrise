@@ -9,7 +9,7 @@ final class TripOrderParticipant
     public function __construct(
         private ?int $id,
         private string $name,
-        private int $pickupPointId,
+        private ?int $pickupPointId = null,
         private bool $isApproved = false,
         private bool $isPaid = false,
         private float $finalPrice = 0.0,
@@ -26,7 +26,7 @@ final class TripOrderParticipant
         return $this->name;
     }
 
-    public function getPickupPointId(): int
+    public function getPickupPointId(): ?int
     {
         return $this->pickupPointId;
     }

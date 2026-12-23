@@ -21,8 +21,8 @@ class TripOrderParticipantEntity
     private TripOrderEntity $tripOrder;
 
     #[ORM\ManyToOne(targetEntity: PickupPointEntity::class)]
-    #[ORM\JoinColumn(name: 'pickup_point_id', referencedColumnName: 'id', nullable: false, onDelete: 'RESTRICT')]
-    private PickupPointEntity $pickupPoint;
+    #[ORM\JoinColumn(name: 'pickup_point_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
+    private ?PickupPointEntity $pickupPoint;
 
     #[ORM\Column(type: 'string', length: 255)]
     private string $name;
@@ -38,7 +38,7 @@ class TripOrderParticipantEntity
 
     public function __construct(
         TripOrderEntity $tripOrder,
-        PickupPointEntity $pickupPoint,
+        ?PickupPointEntity $pickupPoint,
         string $name,
         float $finalPrice,
         bool $isApproved = false,
@@ -57,7 +57,7 @@ class TripOrderParticipantEntity
         return new TripOrderParticipant(
             id: $this->id,
             name: $this->name,
-            pickupPointId: (int) $this->pickupPoint->toDomain()->getId(),
+            pickupPointId: $this->pickupPoint?->toDomain()->getId(),
             isApproved: $this->isApproved,
             isPaid: $this->isPaid,
             finalPrice: (float) $this->finalPrice,

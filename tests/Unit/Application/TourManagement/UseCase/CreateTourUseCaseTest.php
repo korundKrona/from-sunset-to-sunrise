@@ -132,6 +132,11 @@ final class CreateTourUseCaseTest extends TestCase
             {
                 return $this->usersById[$id] ?? null;
             }
+
+            public function findAll(): array
+            {
+                return array_values($this->usersById);
+            }
         };
 
         $tourRepository = new class () implements TourRepositoryInterface {

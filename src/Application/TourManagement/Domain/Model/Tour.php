@@ -14,6 +14,10 @@ final class Tour
      * @param list<GeoPoint> $routePolyline
      * @param list<PickupPoint> $pickupPoints
      * @param list<string> $includedServices
+     * @param list<string> $galleryUrls
+     * @param list<IncludedService> $includedServiceItems
+     * @param list<TourDay> $days
+     * @param list<PackingItem> $packingItems
      */
     public function __construct(
         private ?int $id,
@@ -30,6 +34,21 @@ final class Tour
         private int $availableSeats = 0,
         private bool $onlinePayment = false,
         private ?string $imageUrl = null,
+        private ?string $shortDescription = null,
+        private array $galleryUrls = [],
+        private string $bookingMechanics = 'instant',
+        private string $offerType = 'OPEN_TICKET',
+        private int $bookedParticipants = 0,
+        private int $minParticipants = 1,
+        private string $tourStatus = 'collecting',
+        private ?string $durationText = null,
+        private ?string $terms = null,
+        private ?string $weatherNotice = null,
+        private float $rating = 0.0,
+        private int $reviewsCount = 0,
+        private array $includedServiceItems = [],
+        private array $days = [],
+        private array $packingItems = [],
     ) {
         if (trim($title) === '') {
             throw new InvalidTourDataException('Tour title cannot be empty.');
@@ -117,5 +136,92 @@ final class Tour
     public function getImageUrl(): ?string
     {
         return $this->imageUrl;
+    }
+
+    public function getShortDescription(): ?string
+    {
+        return $this->shortDescription;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function getGalleryUrls(): array
+    {
+        return $this->galleryUrls;
+    }
+
+    public function getBookingMechanics(): string
+    {
+        return $this->bookingMechanics;
+    }
+
+    public function getOfferType(): string
+    {
+        return $this->offerType;
+    }
+
+    public function getBookedParticipants(): int
+    {
+        return $this->bookedParticipants;
+    }
+
+    public function getMinParticipants(): int
+    {
+        return $this->minParticipants;
+    }
+
+    public function getTourStatus(): string
+    {
+        return $this->tourStatus;
+    }
+
+    public function getDurationText(): ?string
+    {
+        return $this->durationText;
+    }
+
+    public function getTerms(): ?string
+    {
+        return $this->terms;
+    }
+
+    public function getWeatherNotice(): ?string
+    {
+        return $this->weatherNotice;
+    }
+
+    public function getRating(): float
+    {
+        return $this->rating;
+    }
+
+    public function getReviewsCount(): int
+    {
+        return $this->reviewsCount;
+    }
+
+    /**
+     * @return list<IncludedService>
+     */
+    public function getIncludedServiceItems(): array
+    {
+        return $this->includedServiceItems;
+    }
+
+    /**
+     * @return list<TourDay>
+     */
+    public function getDays(): array
+    {
+        return $this->days;
+    }
+
+    /**
+     * @return list<PackingItem>
+     */
+    public function getPackingItems(): array
+    {
+        return $this->packingItems;
     }
 }

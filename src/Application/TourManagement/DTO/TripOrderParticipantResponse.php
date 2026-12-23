@@ -11,7 +11,7 @@ final readonly class TripOrderParticipantResponse
     public function __construct(
         public ?int $id,
         public string $name,
-        public int $pickup_point_id,
+        public ?int $pickup_point_id,
         public bool $is_approved,
         public bool $is_paid,
         public float $final_price,

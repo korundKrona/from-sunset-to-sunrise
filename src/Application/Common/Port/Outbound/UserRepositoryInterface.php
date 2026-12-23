@@ -9,4 +9,9 @@ use App\Application\Common\Domain\Model\User;
 interface UserRepositoryInterface
 {
     public function findById(int $id): ?User;
+
+    /**
+     * @return list<User>
+     */
+    public function findAll(): array;
 }

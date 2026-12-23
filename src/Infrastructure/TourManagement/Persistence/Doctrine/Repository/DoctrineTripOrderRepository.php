@@ -44,7 +44,9 @@ final readonly class DoctrineTripOrderRepository implements TripOrderRepositoryI
         );
 
         foreach ($tripOrder->getParticipants() as $participant) {
-            $pickupPoint = $this->entityManager->getReference(PickupPointEntity::class, $participant->getPickupPointId());
+            $pickupPoint = $participant->getPickupPointId() !== null
+                ? $this->entityManager->getReference(PickupPointEntity::class, $participant->getPickupPointId())
+                : null;
             $entity->addParticipant(new TripOrderParticipantEntity(
                 tripOrder: $entity,
                 pickupPoint: $pickupPoint,

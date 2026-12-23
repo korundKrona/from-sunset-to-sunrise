@@ -4,12 +4,20 @@ declare(strict_types=1);
 
 namespace App\Presentation\TourManagement\Http\Rest;
 
+use App\Application\Common\DTO\GeoPointDTO;
 use App\Application\TourManagement\DTO\CreatePickupPointDTO;
 use App\Application\TourManagement\DTO\CreateTourCommand;
-use App\Application\Common\DTO\GeoPointDTO;
+use App\Application\TourManagement\DTO\IncludedServiceDTO;
+use App\Application\TourManagement\DTO\PackingItemDTO;
+use App\Application\TourManagement\DTO\TourActivityDTO;
+use App\Application\TourManagement\DTO\TourDayDTO;
 use App\Application\TourManagement\DTO\TourResponseDTO;
 use App\Application\TourManagement\Port\Inbound\CreateTourUseCaseInterface;
+use App\Presentation\TourManagement\Http\Rest\Request\CreateIncludedServiceRequest;
+use App\Presentation\TourManagement\Http\Rest\Request\CreatePackingItemRequest;
 use App\Presentation\TourManagement\Http\Rest\Request\CreatePickupPointRequest;
+use App\Presentation\TourManagement\Http\Rest\Request\CreateTourActivityRequest;
+use App\Presentation\TourManagement\Http\Rest\Request\CreateTourDayRequest;
 use App\Presentation\TourManagement\Http\Rest\Request\CreateTourRequest;
 use App\Presentation\TourManagement\Http\Rest\Request\GeoPointRequest;
 use Nelmio\ApiDocBundle\Attribute\Model;
@@ -67,10 +75,63 @@ final class CreateTourController extends AbstractController
             availableSeats: $request->availableSeats,
             onlinePayment: $request->onlinePayment,
             imageUrl: $request->imageUrl,
+            shortDescription: $request->shortDescription,
+            galleryUrls: $request->galleryUrls,
+            bookingMechanics: $request->bookingMechanics,
+            offerType: $request->offerType,
+            bookedParticipants: $request->bookedParticipants,
+            minParticipants: $request->minParticipants,
+            tourStatus: $request->tourStatus,
+            durationText: $request->durationText,
+            terms: $request->terms,
+            weatherNotice: $request->weatherNotice,
+            rating: $request->rating,
+            reviewsCount: $request->reviewsCount,
+            includedServiceItems: array_map(
+                static fn (CreateIncludedServiceRequest $service): IncludedServiceDTO => new IncludedServiceDTO(
+                    code: $service->code,
+                    title: $service->title,
+                    description: $service->description,
+                ),
+                $request->includedServiceItems,
+            ),
+            days: array_map(
+                static fn (CreateTourDayRequest $day): TourDayDTO => new TourDayDTO(
+                    dayNumber: $day->dayNumber,
+                    title: $day->title,
+                    departureTime: $day->departureTime,
+                    arrivalLocation: $day->arrivalLocation,
+                    arrivalTime: $day->arrivalTime,
+                    cityPickupStatus: $day->cityPickupStatus,
+                    cityPickupPrice: $day->cityPickupPrice,
+                    activities: array_map(
+                        static fn (CreateTourActivityRequest $activity): TourActivityDTO => new TourActivityDTO(
+                            startTime: $activity->startTime,
+                            endTime: $activity->endTime,
+                            type: $activity->type,
+                            title: $activity->title,
+                            location: $activity->location,
+                            description: $activity->description,
+                            paymentStatus: $activity->paymentStatus,
+                            price: $activity->price,
+                        ),
+                        $day->activities,
+                    ),
+                ),
+                $request->days,
+            ),
+            packingItems: array_map(
+                static fn (CreatePackingItemRequest $item): PackingItemDTO => new PackingItemDTO(
+                    id: null,
+                    category: $item->category,
+                    title: $item->title,
+                    status: $item->status,
+                    seasonNote: $item->seasonNote,
+                ),
+                $request->packingItems,
+            ),
         );
 
-        $tour = $this->createTourUseCase->execute($command);
-
-        return $this->json($tour, Response::HTTP_CREATED);
+        return $this->json($this->createTourUseCase->execute($command), Response::HTTP_CREATED);
     }
 }

@@ -12,6 +12,10 @@ final readonly class CreateTourRequest
      * @param list<GeoPointRequest> $routePolyline
      * @param list<CreatePickupPointRequest> $pickupPoints
      * @param list<string> $includedServices
+     * @param list<string> $galleryUrls
+     * @param list<CreateIncludedServiceRequest> $includedServiceItems
+     * @param list<CreateTourDayRequest> $days
+     * @param list<CreatePackingItemRequest> $packingItems
      */
     public function __construct(
         #[Assert\Positive]
@@ -39,6 +43,34 @@ final readonly class CreateTourRequest
         public bool $onlinePayment = false,
         #[Assert\Length(max: 2048)]
         public ?string $imageUrl = null,
+        #[Assert\Length(max: 500)]
+        public ?string $shortDescription = null,
+        #[Assert\Count(max: 10)]
+        public array $galleryUrls = [],
+        #[Assert\Choice(choices: ['instant', 'scheduled', 'request'])]
+        public string $bookingMechanics = 'instant',
+        #[Assert\Choice(choices: ['NIGHTLY', 'TIMESLOT', 'OPEN_TICKET', 'REQUEST'])]
+        public string $offerType = 'OPEN_TICKET',
+        #[Assert\GreaterThanOrEqual(0)]
+        public int $bookedParticipants = 0,
+        #[Assert\Positive]
+        public int $minParticipants = 1,
+        #[Assert\Choice(choices: ['confirmed', 'collecting'])]
+        public string $tourStatus = 'collecting',
+        #[Assert\Length(max: 255)]
+        public ?string $durationText = null,
+        public ?string $terms = null,
+        public ?string $weatherNotice = null,
+        #[Assert\Range(min: 0, max: 5)]
+        public float $rating = 0.0,
+        #[Assert\GreaterThanOrEqual(0)]
+        public int $reviewsCount = 0,
+        #[Assert\Valid]
+        public array $includedServiceItems = [],
+        #[Assert\Valid]
+        public array $days = [],
+        #[Assert\Valid]
+        public array $packingItems = [],
     ) {
     }
 }

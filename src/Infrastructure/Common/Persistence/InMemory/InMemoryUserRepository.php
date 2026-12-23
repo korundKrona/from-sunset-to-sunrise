@@ -25,4 +25,9 @@ final class InMemoryUserRepository implements UserRepositoryInterface
     {
         return $this->users[$id] ?? null;
     }
+
+    public function findAll(): array
+    {
+        return array_values($this->users);
+    }
 }

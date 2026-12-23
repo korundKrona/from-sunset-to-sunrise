@@ -32,12 +32,15 @@ final class CreateTripOrderController extends AbstractController
         description: 'Trip order created',
         content: new OA\JsonContent(ref: new Model(type: TripOrderResponse::class)),
     )]
-    #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'Tour not found')]
+    #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'Tour or user not found')]
     #[OA\Response(response: Response::HTTP_CONFLICT, description: 'Invite code already exists')]
+    #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'Invalid pickup point or validation error')]
     public function __invoke(#[MapRequestPayload] CreateTripOrderRequest $request): JsonResponse
     {
         $response = $this->createTripOrderUseCase->execute(new CreateTripOrderCommand(
             tourId: $request->tourId,
+            userId: $request->userId,
+            pickupPointId: $request->pickupPointId,
             inviteCode: $request->inviteCode,
         ));
 

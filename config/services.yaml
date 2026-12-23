@@ -25,5 +25,6 @@ services:
 
     App\Application\Common\Port\Outbound\UserRepositoryInterface: '@App\Infrastructure\Common\Persistence\Doctrine\Repository\DoctrineUserRepository'
     App\Application\TourManagement\Port\Outbound\TourRepositoryInterface: '@App\Infrastructure\TourManagement\Persistence\Doctrine\Repository\DoctrineTourRepository'
+    App\Application\TourManagement\Port\Outbound\TourReviewRepositoryInterface: '@App\Infrastructure\TourManagement\Persistence\Doctrine\Repository\DoctrineTourReviewRepository'
     App\Application\TourManagement\Port\Outbound\TripOrderRepositoryInterface: '@App\Infrastructure\TourManagement\Persistence\Doctrine\Repository\DoctrineTripOrderRepository'
     App\Application\TourManagement\Port\Outbound\TourCatalogProviderInterface: '@App\Infrastructure\TourManagement\DataProvider\Doctrine\DoctrineTourCatalogProvider'

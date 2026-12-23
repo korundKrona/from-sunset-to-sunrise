@@ -12,6 +12,10 @@ final readonly class CreateTourCommand
      * @param list<GeoPointDTO> $routePolyline
      * @param list<CreatePickupPointDTO> $pickupPoints
      * @param list<string> $includedServices
+     * @param list<string> $galleryUrls
+     * @param list<IncludedServiceDTO> $includedServiceItems
+     * @param list<TourDayDTO> $days
+     * @param list<PackingItemDTO> $packingItems
      */
     public function __construct(
         public int $operatorId,
@@ -27,6 +31,21 @@ final readonly class CreateTourCommand
         public int $availableSeats = 0,
         public bool $onlinePayment = false,
         public ?string $imageUrl = null,
+        public ?string $shortDescription = null,
+        public array $galleryUrls = [],
+        public string $bookingMechanics = 'instant',
+        public string $offerType = 'OPEN_TICKET',
+        public int $bookedParticipants = 0,
+        public int $minParticipants = 1,
+        public string $tourStatus = 'collecting',
+        public ?string $durationText = null,
+        public ?string $terms = null,
+        public ?string $weatherNotice = null,
+        public float $rating = 0.0,
+        public int $reviewsCount = 0,
+        public array $includedServiceItems = [],
+        public array $days = [],
+        public array $packingItems = [],
     ) {
     }
 }
