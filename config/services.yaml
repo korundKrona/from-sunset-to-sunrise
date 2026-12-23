@@ -19,3 +19,7 @@ services:
             - '../src/Application/Common/DTO/'
             - '../src/Application/Common/Exception/'
             - '../src/Presentation/Common/Http/Rest/Request/'
+
+    App\Application\Common\Port\Outbound\UserRepositoryInterface: '@App\Infrastructure\Common\Persistence\Doctrine\Repository\DoctrineUserRepository'
+    App\Application\Common\Port\Outbound\TourRepositoryInterface: '@App\Infrastructure\Common\Persistence\Doctrine\Repository\DoctrineTourRepository'
+    App\Application\Common\Port\Outbound\TourCatalogProviderInterface: '@App\Infrastructure\Common\DataProvider\Doctrine\DoctrineTourCatalogProvider'

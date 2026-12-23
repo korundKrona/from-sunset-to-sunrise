@@ -9,6 +9,7 @@ final readonly class CreateTourCommand
     /**
      * @param list<GeoPointDTO> $routePolyline
      * @param list<CreatePickupPointDTO> $pickupPoints
+     * @param list<string> $includedServices
      */
     public function __construct(
         public int $operatorId,
@@ -19,6 +20,11 @@ final readonly class CreateTourCommand
         public string $endCity,
         public array $routePolyline = [],
         public array $pickupPoints = [],
+        public array $includedServices = [],
+        public bool $enRoutePickup = false,
+        public int $availableSeats = 0,
+        public bool $onlinePayment = false,
+        public ?string $imageUrl = null,
     ) {
     }
 }

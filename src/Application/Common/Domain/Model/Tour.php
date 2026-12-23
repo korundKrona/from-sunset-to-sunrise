@@ -12,6 +12,7 @@ final class Tour
     /**
      * @param list<GeoPoint> $routePolyline
      * @param list<PickupPoint> $pickupPoints
+     * @param list<string> $includedServices
      */
     public function __construct(
         private ?int $id,
@@ -23,6 +24,11 @@ final class Tour
         private string $endCity,
         private array $routePolyline = [],
         private array $pickupPoints = [],
+        private array $includedServices = [],
+        private bool $enRoutePickup = false,
+        private int $availableSeats = 0,
+        private bool $onlinePayment = false,
+        private ?string $imageUrl = null,
     ) {
         if (trim($title) === '') {
             throw new InvalidTourDataException('Tour title cannot be empty.');
@@ -86,5 +92,33 @@ final class Tour
     public function getPickupPoints(): array
     {
         return $this->pickupPoints;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function getIncludedServices(): array
+    {
+        return $this->includedServices;
+    }
+
+    public function isEnRoutePickup(): bool
+    {
+        return $this->enRoutePickup;
+    }
+
+    public function getAvailableSeats(): int
+    {
+        return $this->availableSeats;
+    }
+
+    public function isOnlinePayment(): bool
+    {
+        return $this->onlinePayment;
+    }
+
+    public function getImageUrl(): ?string
+    {
+        return $this->imageUrl;
     }
 }

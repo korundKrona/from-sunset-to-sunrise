@@ -62,6 +62,11 @@ final class CreateTourController extends AbstractController
                 ),
                 $request->pickupPoints,
             ),
+            includedServices: $request->includedServices,
+            enRoutePickup: $request->enRoutePickup,
+            availableSeats: $request->availableSeats,
+            onlinePayment: $request->onlinePayment,
+            imageUrl: $request->imageUrl,
         );
 
         $tour = $this->createTourUseCase->execute($command);

@@ -11,21 +11,43 @@ final class Version20261223103154 extends AbstractMigration
 {
     public function getDescription(): string
     {
-        return 'Create tours, pickup_points, trip_rooms, and participants tables';
+        return 'Create users, tours, pickup_points, trip_rooms, and participants tables';
     }
 
     public function up(Schema $schema): void
     {
         $this->addSql(<<<'SQL'
+            CREATE TABLE users (
+                id INT AUTO_INCREMENT NOT NULL,
+                name VARCHAR(255) NOT NULL,
+                email VARCHAR(255) NOT NULL,
+                role VARCHAR(32) NOT NULL DEFAULT 'user',
+                UNIQUE INDEX UNIQ_USERS_EMAIL (email),
+                PRIMARY KEY (id)
+            ) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB
+        SQL);
+
+        $this->addSql(<<<'SQL'
             CREATE TABLE tours (
                 id INT AUTO_INCREMENT NOT NULL,
+                operator_id INT NOT NULL,
                 title VARCHAR(255) NOT NULL,
                 description LONGTEXT DEFAULT NULL,
                 base_price NUMERIC(10, 2) NOT NULL,
                 start_city VARCHAR(255) NOT NULL,
                 end_city VARCHAR(255) NOT NULL,
                 route_polyline JSON NOT NULL,
-                PRIMARY KEY (id)
+                included_services JSON NOT NULL,
+                en_route_pickup TINYINT(1) NOT NULL DEFAULT 0,
+                available_seats INT NOT NULL DEFAULT 0,
+                online_payment TINYINT(1) NOT NULL DEFAULT 0,
+                image_url VARCHAR(2048) DEFAULT NULL,
+                INDEX IDX_TOURS_OPERATOR (operator_id),
+                INDEX IDX_TOURS_START_CITY (start_city),
+                INDEX IDX_TOURS_END_CITY (end_city),
+                INDEX IDX_TOURS_FILTERS (en_route_pickup, online_payment, available_seats),
+                PRIMARY KEY (id),
+                CONSTRAINT FK_TOURS_OPERATOR FOREIGN KEY (operator_id) REFERENCES users (id) ON DELETE RESTRICT
             ) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB
         SQL);
 
@@ -83,5 +105,6 @@ final class Version20261223103154 extends AbstractMigration
         $this->addSql('DROP TABLE IF EXISTS trip_rooms');
         $this->addSql('DROP TABLE IF EXISTS pickup_points');
         $this->addSql('DROP TABLE IF EXISTS tours');
+        $this->addSql('DROP TABLE IF EXISTS users');
     }
 }

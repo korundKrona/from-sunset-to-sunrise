@@ -11,6 +11,7 @@ final readonly class CreateTourRequest
     /**
      * @param list<GeoPointRequest> $routePolyline
      * @param list<CreatePickupPointRequest> $pickupPoints
+     * @param list<string> $includedServices
      */
     public function __construct(
         #[Assert\Positive]
@@ -31,6 +32,13 @@ final readonly class CreateTourRequest
         public array $routePolyline = [],
         #[Assert\Valid]
         public array $pickupPoints = [],
+        public array $includedServices = [],
+        public bool $enRoutePickup = false,
+        #[Assert\GreaterThanOrEqual(0)]
+        public int $availableSeats = 0,
+        public bool $onlinePayment = false,
+        #[Assert\Length(max: 2048)]
+        public ?string $imageUrl = null,
     ) {
     }
 }
