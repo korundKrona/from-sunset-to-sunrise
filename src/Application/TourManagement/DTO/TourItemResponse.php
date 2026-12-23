@@ -27,6 +27,10 @@ final readonly class TourItemResponse
         public bool $online_payment,
         public ?string $image_url,
         public array $route_polyline = [],
+        public string $booking_mechanics = 'scheduled',
+        public int $booked_participants = 0,
+        public int $min_participants = 1,
+        public string $tour_status = 'collecting',
     ) {
     }
 
@@ -48,6 +52,10 @@ final readonly class TourItemResponse
                 static fn (GeoPoint $point): GeoPointDTO => GeoPointDTO::from($point),
                 $item->routePolyline,
             ),
+            booking_mechanics: $item->bookingMechanics,
+            booked_participants: $item->bookedParticipants,
+            min_participants: $item->minParticipants,
+            tour_status: $item->tourStatus,
         );
     }
 }

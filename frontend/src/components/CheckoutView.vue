@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 import { payTripOrder, fetchTripOrder } from '../api/toursApi.js';
 import { fmtRub } from '../utils/format.js';
+import YandexRouteMap from './YandexRouteMap.vue';
 
 const props = defineProps({
   tour: { type: Object, required: true },
@@ -136,6 +137,12 @@ const refresh = async () => {
           📍 Старт: <strong>{{ tour.startCity?.name }}</strong> → <strong>{{ tour.endCity?.name }}</strong>
           <span v-if="tour.routePolyline?.length"> · Точек маршрута: {{ tour.routePolyline.length }}</span>
         </div>
+        <YandexRouteMap
+          :route-polyline="tour.routePolyline"
+          :pickup-points="tour.pickupPoints"
+          :start-city-name="tour.startCity?.name"
+          :end-city-name="tour.endCity?.name"
+        />
         <div v-for="day in tour.itinerary || []" :key="day.dayNumber" class="p-3 rounded-2xl bg-cream/60 border border-stone-200 text-xs space-y-1">
           <div class="font-semibold text-stone-900">День {{ day.dayNumber }}: {{ day.title }} ({{ day.departureTime || '—' }})</div>
           <div v-for="(act, idx) in day.activities || []" :key="idx" class="text-stone-600">

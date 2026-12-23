@@ -17,11 +17,15 @@ const activeTour = ref(null);
 const activeOrder = ref(null);
 
 const search = reactive({
+  fromCity: '',
+  toCity: '',
+  enRoutePickup: false,
   startDate: '2026-07-10',
   endDate: '2026-07-12',
   adults: 2,
   children: 0,
-  radiusKm: 200,
+  childrenAges: [],
+  radiusKm: 250,
 });
 
 const lightbox = reactive({
@@ -35,6 +39,8 @@ const loadTours = async () => {
   error.value = '';
   try {
     const items = await fetchTours({
+      city: search.fromCity || undefined,
+      enRoutePickup: search.enRoutePickup ? true : undefined,
       minSeats: Math.max(1, search.adults + search.children),
     });
     tours.value = items;

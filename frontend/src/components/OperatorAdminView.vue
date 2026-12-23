@@ -1,13 +1,16 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue';
-import { fetchUsers, createTour } from '../api/toursApi.js';
+import { fetchUsers, fetchTours, fetchTourById, createTour, updateTour } from '../api/toursApi.js';
 
 const emit = defineEmits(['back', 'created', 'open-tour']);
 
 const users = ref([]);
+const existingTours = ref([]);
+const editingTourId = ref(null);
+const loadingTour = ref(false);
 const submitting = ref(false);
 const error = ref('');
-const createdTour = ref(null);
+const savedTour = ref(null);
 
 const form = reactive({
   operatorId: 1,
@@ -65,17 +68,124 @@ const form = reactive({
   ],
 });
 
-onMounted(async () => {
+const loadAdminData = async () => {
   try {
-    users.value = await fetchUsers();
+    const [loadedUsers, loadedTours] = await Promise.all([
+      fetchUsers().catch(() => [{ id: 1, name: 'Altai Travel', role: 'tour_operator' }]),
+      fetchTours().catch(() => []),
+    ]);
+    users.value = loadedUsers;
+    existingTours.value = loadedTours;
     const operator = users.value.find((u) => u.role === 'tour_operator');
-    if (operator) {
+    if (operator && !editingTourId.value) {
       form.operatorId = operator.id;
     }
   } catch {
     users.value = [{ id: 1, name: 'Altai Travel', role: 'tour_operator' }];
   }
-});
+};
+
+onMounted(loadAdminData);
+
+const resetToNew = () => {
+  editingTourId.value = null;
+  savedTour.value = null;
+  error.value = '';
+  form.title = '';
+  form.shortDescription = '';
+  form.description = '';
+  form.basePrice = 25000;
+  form.startCity = 'Новосибирск';
+  form.endCity = 'Горно-Алтайск';
+  form.durationText = '3 дня / 2 ночи';
+  form.galleryText = '';
+  form.terms = '';
+  form.weatherNotice = '';
+  form.pickupPoints = [];
+  form.routePolyline = [];
+  form.includedServiceItems = [
+    { code: 'transfer', title: 'Трансфер на микроавтобусе', description: 'Туда и обратно' },
+    { code: 'guide', title: 'Сопровождение гида', description: 'Опытный проводник' },
+  ];
+  form.days = [];
+  form.packingItems = [];
+};
+
+const startEditTour = async (tourId) => {
+  loadingTour.value = true;
+  error.value = '';
+  savedTour.value = null;
+  try {
+    const detail = await fetchTourById(tourId);
+    editingTourId.value = detail.id;
+    form.operatorId = detail.operatorId || form.operatorId;
+    form.title = detail.title || '';
+    form.shortDescription = detail.shortDescription || '';
+    form.description = detail.description || '';
+    form.basePrice = Number(detail.basePrice ?? 0);
+    form.startCity = detail.startCity?.name || '';
+    form.endCity = detail.endCity?.name || '';
+    form.durationText = detail.durationText || '';
+    form.imageUrl = detail.imageUrl || '';
+    form.galleryText = (detail.galleryUrls || []).join('\n');
+    form.bookingMechanics = detail.bookingMechanics || 'instant';
+    form.offerType = detail.offerType || 'OPEN_TICKET';
+    form.availableSeats = Number(detail.availableSeats ?? 0);
+    form.minParticipants = Number(detail.minParticipants ?? 1);
+    form.bookedParticipants = Number(detail.bookedParticipants ?? 0);
+    form.tourStatus = detail.tourStatus || 'collecting';
+    form.enRoutePickup = Boolean(detail.enRoutePickup);
+    form.onlinePayment = Boolean(detail.onlinePayment);
+    form.terms = detail.terms || '';
+    form.weatherNotice = detail.weatherNotice || '';
+    form.pickupPoints = (detail.pickupPoints || []).map((p) => ({
+      cityName: p.cityName,
+      lat: Number(p.lat),
+      lng: Number(p.lng),
+      priceModifier: Number(p.priceModifier ?? 0),
+      addedMinutes: Number(p.addedMinutes ?? 0),
+    }));
+    form.routePolyline = (detail.routePolyline || []).map((pt) => ({
+      lat: Number(pt.lat),
+      lng: Number(pt.lng),
+    }));
+    form.includedServiceItems = (detail.includedServices || []).map((s) => ({
+      code: s.code,
+      title: s.title,
+      description: s.description || '',
+    }));
+    form.days = (detail.days || []).map((d) => ({
+      dayNumber: d.dayNumber,
+      title: d.title,
+      departureTime: d.departureTime || '',
+      arrivalLocation: d.arrivalLocation || '',
+      arrivalTime: d.arrivalTime || '',
+      cityPickupStatus: d.cityPickupStatus || 'included',
+      cityPickupPrice: Number(d.cityPickupPrice ?? 0),
+      activities: (d.activities || []).map((a) => ({
+        startTime: a.startTime,
+        endTime: a.endTime || '',
+        type: a.type,
+        title: a.title,
+        location: a.location || '',
+        description: a.description || '',
+        paymentStatus: a.paymentStatus || 'included',
+        price: Number(a.price ?? 0),
+      })),
+    }));
+    form.packingItems = (detail.packingItems || []).map((item) => ({
+      category: item.category,
+      title: item.title,
+      status: item.status,
+      seasonNote: item.seasonNote || '',
+    }));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (err) {
+    error.value = err.message || 'Не удалось загрузить тур для редактирования';
+  } finally {
+    loadingTour.value = false;
+  }
+};
 
 const fillDemo = () => {
   form.title = 'Алтай: перевал Кату-Ярык';
@@ -146,7 +256,7 @@ const addPackingItem = () => {
 const submit = async () => {
   submitting.value = true;
   error.value = '';
-  createdTour.value = null;
+  savedTour.value = null;
 
   try {
     const galleryUrls = form.galleryText
@@ -200,11 +310,15 @@ const submit = async () => {
       packingItems: form.packingItems,
     };
 
-    const result = await createTour(payload);
-    createdTour.value = result;
+    const result = editingTourId.value
+      ? await updateTour(editingTourId.value, payload)
+      : await createTour(payload);
+    savedTour.value = result;
+    editingTourId.value = result.id;
+    await loadAdminData();
     emit('created');
   } catch (err) {
-    error.value = err.message || 'Ошибка при создании тура';
+    error.value = err.message || 'Ошибка при сохранении тура';
   } finally {
     submitting.value = false;
   }
@@ -218,28 +332,68 @@ const submit = async () => {
         <button @click="emit('back')" class="text-xs font-semibold text-wine hover:underline cursor-pointer">
           ← Вернуться в каталог
         </button>
-        <h1 class="font-serif text-3xl font-bold text-stone-900 mt-1">Кабинет туроператора · Новый тур</h1>
+        <h1 class="font-serif text-3xl font-bold text-stone-900 mt-1">
+          {{ editingTourId ? `Кабинет туроператора · Редактирование #${editingTourId}` : 'Кабинет туроператора · Новый тур' }}
+        </h1>
       </div>
-      <button
-        type="button"
-        @click="fillDemo"
-        class="px-4 py-2 rounded-xl border border-stone-300 bg-white text-xs font-semibold text-stone-700 hover:bg-stone-50 cursor-pointer"
-      >
-        Заполнить демо-данными
-      </button>
+      <div class="flex gap-2">
+        <button
+          v-if="editingTourId"
+          type="button"
+          @click="resetToNew"
+          class="px-4 py-2 rounded-xl border border-wine text-xs font-semibold text-wine bg-white hover:bg-wine-light cursor-pointer"
+        >
+          + Новый тур
+        </button>
+        <button
+          type="button"
+          @click="fillDemo"
+          class="px-4 py-2 rounded-xl border border-stone-300 bg-white text-xs font-semibold text-stone-700 hover:bg-stone-50 cursor-pointer"
+        >
+          Заполнить демо-данными
+        </button>
+      </div>
     </div>
+
+    <!-- Список существующих туров для редактирования -->
+    <section v-if="existingTours.length" class="bg-white rounded-3xl border border-stone-200/80 p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="font-serif text-lg font-bold text-stone-900">Туры в базе ({{ existingTours.length }})</h2>
+        <span v-if="loadingTour" class="text-xs text-stone-500">Загрузка...</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-56 overflow-y-auto pr-1">
+        <div
+          v-for="t in existingTours"
+          :key="t.id"
+          class="p-3 rounded-2xl border flex items-center justify-between gap-2 text-xs"
+          :class="editingTourId === t.id ? 'border-wine bg-wine-light/40' : 'border-stone-200'"
+        >
+          <div class="min-w-0">
+            <div class="font-semibold text-stone-900 truncate">#{{ t.id }} · {{ t.title }}</div>
+            <div class="text-stone-500 truncate">{{ t.startCity?.name }} → {{ t.endCity?.name }}</div>
+          </div>
+          <button
+            type="button"
+            @click="startEditTour(t.id)"
+            class="px-3 py-1.5 rounded-lg bg-stone-900 text-white font-semibold shrink-0 cursor-pointer"
+          >
+            Редактировать
+          </button>
+        </div>
+      </div>
+    </section>
 
     <div v-if="error" class="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm">
       {{ error }}
     </div>
 
-    <div v-if="createdTour" class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm flex flex-wrap items-center justify-between gap-3">
+    <div v-if="savedTour" class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm flex flex-wrap items-center justify-between gap-3">
       <div>
-        Тур <strong>«{{ createdTour.title }}»</strong> создан (ID: {{ createdTour.id }}).
+        Тур <strong>«{{ savedTour.title }}»</strong> сохранён (ID: {{ savedTour.id }}).
       </div>
       <button
         type="button"
-        @click="emit('open-tour', createdTour)"
+        @click="emit('open-tour', savedTour)"
         class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
       >
         Открыть карточку тура →
@@ -471,7 +625,7 @@ const submit = async () => {
           :disabled="submitting"
           class="px-8 py-3 rounded-xl bg-wine hover:bg-wine-dark disabled:opacity-50 text-white font-semibold text-sm cursor-pointer"
         >
-          {{ submitting ? 'Сохранение...' : 'Создать тур' }}
+          {{ submitting ? 'Сохранение...' : editingTourId ? 'Сохранить изменения' : 'Создать тур' }}
         </button>
       </div>
     </form>

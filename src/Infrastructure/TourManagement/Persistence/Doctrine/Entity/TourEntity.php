@@ -206,6 +206,67 @@ class TourEntity
         }
     }
 
+    /**
+     * @param list<array{lat: float, lng: float}> $routePolyline
+     * @param list<string> $includedServices
+     * @param list<string> $galleryUrls
+     */
+    public function updateDetails(
+        UserEntity $operator,
+        string $title,
+        ?string $description,
+        float $basePrice,
+        CityEntity $startCity,
+        string $endCity,
+        array $routePolyline,
+        array $includedServices,
+        bool $enRoutePickup,
+        int $availableSeats,
+        bool $onlinePayment,
+        ?string $imageUrl,
+        ?string $shortDescription,
+        array $galleryUrls,
+        string $bookingMechanics,
+        string $offerType,
+        int $bookedParticipants,
+        int $minParticipants,
+        string $tourStatus,
+        ?string $durationText,
+        ?string $terms,
+        ?string $weatherNotice,
+        float $rating,
+        int $reviewsCount,
+    ): void {
+        $this->operator = $operator;
+        $this->title = $title;
+        $this->description = $description;
+        $this->basePrice = number_format($basePrice, 2, '.', '');
+        $this->startCity = $startCity;
+        $this->endCity = $endCity;
+        $this->routePolyline = $routePolyline;
+        $this->includedServices = $includedServices;
+        $this->enRoutePickup = $enRoutePickup;
+        $this->availableSeats = $availableSeats;
+        $this->onlinePayment = $onlinePayment;
+        $this->imageUrl = $imageUrl;
+        $this->shortDescription = $shortDescription;
+        $this->galleryUrls = $galleryUrls;
+        $this->bookingMechanics = $bookingMechanics;
+        $this->offerType = $offerType;
+        $this->bookedParticipants = $bookedParticipants;
+        $this->minParticipants = $minParticipants;
+        $this->tourStatus = $tourStatus;
+        $this->durationText = $durationText;
+        $this->terms = $terms;
+        $this->weatherNotice = $weatherNotice;
+        $this->rating = number_format($rating, 2, '.', '');
+        $this->reviewsCount = $reviewsCount;
+        $this->pickupPoints->clear();
+        $this->includedServiceEntities->clear();
+        $this->days->clear();
+        $this->packingItems->clear();
+    }
+
     public function toDomain(): Tour
     {
         $routePolyline = array_map(
@@ -286,6 +347,10 @@ class TourEntity
             onlinePayment: $this->onlinePayment,
             imageUrl: $this->imageUrl,
             routePolyline: $routePolyline,
+            bookingMechanics: $this->bookingMechanics,
+            bookedParticipants: $this->bookedParticipants,
+            minParticipants: $this->minParticipants,
+            tourStatus: $this->tourStatus,
         );
     }
 }

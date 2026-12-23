@@ -1,5 +1,12 @@
 const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80';
 
+function safeImageUrl(url) {
+  if (!url || url.includes('example.com')) {
+    return FALLBACK_IMAGE;
+  }
+  return url;
+}
+
 async function requestJson(url, options = {}) {
   const response = await fetch(url, {
     headers: {
@@ -18,7 +25,7 @@ async function requestJson(url, options = {}) {
 }
 
 export function normalizeCatalogTour(item) {
-  const imageUrl = item.image_url || FALLBACK_IMAGE;
+  const imageUrl = safeImageUrl(item.image_url);
 
   return {
     id: Number(item.id),
@@ -28,20 +35,24 @@ export function normalizeCatalogTour(item) {
     description: item.description || '',
     imageUrl,
     galleryUrls: [imageUrl],
-    bookingMechanics: 'scheduled',
+    bookingMechanics: item.booking_mechanics || 'scheduled',
     offerType: 'TIMESLOT',
     enRoutePickup: Boolean(item.en_route_pickup),
     onlinePayment: Boolean(item.online_payment),
-    bookedParticipants: 0,
-    minParticipants: 1,
+    bookedParticipants: Number(item.booked_participants ?? 0),
+    minParticipants: Number(item.min_participants ?? 1),
     availableSeats: Number(item.available_seats ?? 0),
-    tourStatus: 'collecting',
+    tourStatus: item.tour_status || 'collecting',
     durationText: '',
     distanceKm: 120,
+    travelHours: 2,
+    allowDiy: true,
+    offersCount: 1,
     basePrice: Number(item.base_price ?? 0),
     startCity: item.start_city || { id: null, name: '' },
     endCity: item.end_city || { id: null, name: '' },
     routePolyline: item.route_polyline || [],
+    includedServiceCodes: item.included_services || [],
     includedServices: (item.included_services || []).map((code) => ({
       code,
       title: code,
@@ -56,8 +67,9 @@ export function normalizeCatalogTour(item) {
 }
 
 export function normalizeTourDetail(tour, reviewsData = null) {
-  const imageUrl = tour.imageUrl || (tour.galleryUrls && tour.galleryUrls[0]) || FALLBACK_IMAGE;
-  const galleryUrls = tour.galleryUrls && tour.galleryUrls.length > 0 ? tour.galleryUrls : [imageUrl];
+  const imageUrl = safeImageUrl(tour.imageUrl || (tour.galleryUrls && tour.galleryUrls[0]));
+  const rawGallery = (tour.galleryUrls || []).map(safeImageUrl).filter(Boolean);
+  const galleryUrls = rawGallery.length > 0 ? rawGallery : [imageUrl];
 
   return {
     id: Number(tour.id),
@@ -140,6 +152,13 @@ export async function fetchUsers() {
 export async function createTour(payload) {
   return requestJson('/api/v1/tours', {
     method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateTour(id, payload) {
+  return requestJson(`/api/v1/tours/${id}`, {
+    method: 'PUT',
     body: JSON.stringify(payload),
   });
 }

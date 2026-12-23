@@ -26,6 +26,10 @@ final readonly class TourCatalogItemDTO
         public bool $onlinePayment,
         public ?string $imageUrl,
         public array $routePolyline = [],
+        public string $bookingMechanics = 'scheduled',
+        public int $bookedParticipants = 0,
+        public int $minParticipants = 1,
+        public string $tourStatus = 'collecting',
     ) {
     }
 }

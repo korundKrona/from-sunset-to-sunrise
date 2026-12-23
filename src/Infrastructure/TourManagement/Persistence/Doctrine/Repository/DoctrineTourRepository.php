@@ -52,32 +52,67 @@ final readonly class DoctrineTourRepository implements TourRepositoryInterface
             $tour->getRoutePolyline(),
         );
 
-        $entity = new TourEntity(
-            operator: $operator,
-            title: $tour->getTitle(),
-            description: $tour->getDescription(),
-            basePrice: $tour->getBasePrice(),
-            startCity: $startCity,
-            endCity: $tour->getEndCity()->getName(),
-            routePolyline: $routePolyline,
-            includedServices: $tour->getIncludedServices(),
-            enRoutePickup: $tour->isEnRoutePickup(),
-            availableSeats: $tour->getAvailableSeats(),
-            onlinePayment: $tour->isOnlinePayment(),
-            imageUrl: $tour->getImageUrl(),
-            shortDescription: $tour->getShortDescription(),
-            galleryUrls: $tour->getGalleryUrls(),
-            bookingMechanics: $tour->getBookingMechanics(),
-            offerType: $tour->getOfferType(),
-            bookedParticipants: $tour->getBookedParticipants(),
-            minParticipants: $tour->getMinParticipants(),
-            tourStatus: $tour->getTourStatus(),
-            durationText: $tour->getDurationText(),
-            terms: $tour->getTerms(),
-            weatherNotice: $tour->getWeatherNotice(),
-            rating: $tour->getRating(),
-            reviewsCount: $tour->getReviewsCount(),
-        );
+        $entity = $tour->getId() !== null
+            ? $this->entityManager->find(TourEntity::class, $tour->getId())
+            : null;
+
+        if ($entity !== null) {
+            $entity->updateDetails(
+                operator: $operator,
+                title: $tour->getTitle(),
+                description: $tour->getDescription(),
+                basePrice: $tour->getBasePrice(),
+                startCity: $startCity,
+                endCity: $tour->getEndCity()->getName(),
+                routePolyline: $routePolyline,
+                includedServices: $tour->getIncludedServices(),
+                enRoutePickup: $tour->isEnRoutePickup(),
+                availableSeats: $tour->getAvailableSeats(),
+                onlinePayment: $tour->isOnlinePayment(),
+                imageUrl: $tour->getImageUrl(),
+                shortDescription: $tour->getShortDescription(),
+                galleryUrls: $tour->getGalleryUrls(),
+                bookingMechanics: $tour->getBookingMechanics(),
+                offerType: $tour->getOfferType(),
+                bookedParticipants: $tour->getBookedParticipants(),
+                minParticipants: $tour->getMinParticipants(),
+                tourStatus: $tour->getTourStatus(),
+                durationText: $tour->getDurationText(),
+                terms: $tour->getTerms(),
+                weatherNotice: $tour->getWeatherNotice(),
+                rating: $tour->getRating(),
+                reviewsCount: $tour->getReviewsCount(),
+            );
+            $this->entityManager->flush();
+        } else {
+            $entity = new TourEntity(
+                operator: $operator,
+                title: $tour->getTitle(),
+                description: $tour->getDescription(),
+                basePrice: $tour->getBasePrice(),
+                startCity: $startCity,
+                endCity: $tour->getEndCity()->getName(),
+                routePolyline: $routePolyline,
+                includedServices: $tour->getIncludedServices(),
+                enRoutePickup: $tour->isEnRoutePickup(),
+                availableSeats: $tour->getAvailableSeats(),
+                onlinePayment: $tour->isOnlinePayment(),
+                imageUrl: $tour->getImageUrl(),
+                shortDescription: $tour->getShortDescription(),
+                galleryUrls: $tour->getGalleryUrls(),
+                bookingMechanics: $tour->getBookingMechanics(),
+                offerType: $tour->getOfferType(),
+                bookedParticipants: $tour->getBookedParticipants(),
+                minParticipants: $tour->getMinParticipants(),
+                tourStatus: $tour->getTourStatus(),
+                durationText: $tour->getDurationText(),
+                terms: $tour->getTerms(),
+                weatherNotice: $tour->getWeatherNotice(),
+                rating: $tour->getRating(),
+                reviewsCount: $tour->getReviewsCount(),
+            );
+            $this->entityManager->persist($entity);
+        }
 
         foreach ($tour->getPickupPoints() as $pickupPoint) {
             $entity->addPickupPoint(new PickupPointEntity(
@@ -138,7 +173,6 @@ final readonly class DoctrineTourRepository implements TourRepositoryInterface
             ));
         }
 
-        $this->entityManager->persist($entity);
         $this->entityManager->flush();
 
         return $entity->toDomain();
