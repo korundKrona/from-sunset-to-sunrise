@@ -6,10 +6,10 @@ defineEmits(['go-home', 'go-catalog', 'go-wizard', 'go-admin']);
   <header class="sticky top-0 z-30 bg-cream/95 backdrop-blur border-b border-stone-200/80">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
       <button @click="$emit('go-home')" class="flex items-center gap-2.5 cursor-pointer group">
-        <span class="w-8 h-8 rounded-lg bg-wine text-white font-serif font-bold flex items-center justify-center text-sm">У</span>
+        <span class="w-8 h-8 rounded-lg bg-wine text-white font-serif font-bold flex items-center justify-center text-sm">О</span>
         <div class="text-left leading-tight">
-          <span class="font-serif font-bold text-lg tracking-tight text-stone-900 block">УралТрек</span>
-          <span class="text-[10px] uppercase tracking-[0.18em] text-stone-500 block -mt-0.5">Mountain Expedition</span>
+          <span class="font-serif font-bold text-lg tracking-tight text-stone-900 block">От заказа до рассвета</span>
+          <span class="text-[10px] uppercase tracking-[0.18em] text-stone-500 block -mt-0.5">From Sunset to Sunrise</span>
         </div>
       </button>
 
