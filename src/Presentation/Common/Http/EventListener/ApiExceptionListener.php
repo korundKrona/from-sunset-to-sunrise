@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Presentation\Common\Http\EventListener;
 
-use App\Application\Common\Exception\DuplicateInviteCodeException;
-use App\Application\Common\Exception\InvalidTourDataException;
-use App\Application\Common\Exception\TourCreationForbiddenException;
-use App\Application\Common\Exception\TourNotFoundException;
+use App\Application\TourManagement\Exception\DuplicateInviteCodeException;
+use App\Application\TourManagement\Exception\InvalidTourDataException;
+use App\Application\TourManagement\Exception\TourCreationForbiddenException;
+use App\Application\TourManagement\Exception\TourNotFoundException;
 use App\Application\Common\Exception\UserNotFoundException;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\JsonResponse;

@@ -21,6 +21,12 @@ doctrine:
                 dir: '%kernel.project_dir%/src/Infrastructure/Common/Persistence/Doctrine/Entity'
                 prefix: 'App\Infrastructure\Common\Persistence\Doctrine\Entity'
                 alias: App
+            TourManagement:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Infrastructure/TourManagement/Persistence/Doctrine/Entity'
+                prefix: 'App\Infrastructure\TourManagement\Persistence\Doctrine\Entity'
+                alias: TourManagement
 
 when@test:
     doctrine:

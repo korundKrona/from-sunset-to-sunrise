@@ -5,6 +5,13 @@ rest_controllers:
     type: attribute
     prefix: /api/v1
 
+tour_management_rest_controllers:
+    resource:
+        path: ../src/Presentation/TourManagement/Http/Rest/
+        namespace: App\Presentation\TourManagement\Http\Rest
+    type: attribute
+    prefix: /api/v1
+
 webhook_controllers:
     resource:
         path: ../src/Presentation/Common/Http/Webhook/

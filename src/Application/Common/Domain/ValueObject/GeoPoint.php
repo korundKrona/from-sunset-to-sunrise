@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\Common\Domain\ValueObject;
 
-use App\Application\Common\Exception\InvalidTourDataException;
+use App\Application\TourManagement\Exception\InvalidTourDataException;
 
 final readonly class GeoPoint
 {

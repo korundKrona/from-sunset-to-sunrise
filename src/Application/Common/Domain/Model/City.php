@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Application\Common\Domain\Model;
 
-use App\Application\Common\Exception\InvalidTourDataException;
-
 final class City
 {
     public function __construct(
@@ -13,7 +11,7 @@ final class City
         private string $name,
     ) {
         if (trim($name) === '') {
-            throw new InvalidTourDataException('City name cannot be empty.');
+            throw new \InvalidArgumentException('City name cannot be empty.');
         }
     }
 

@@ -6,8 +6,8 @@ namespace App\Presentation\Common\Console;
 
 use App\Application\Common\Domain\Enum\UserRole;
 use App\Infrastructure\Common\Persistence\Doctrine\Entity\CityEntity;
-use App\Infrastructure\Common\Persistence\Doctrine\Entity\PickupPointEntity;
-use App\Infrastructure\Common\Persistence\Doctrine\Entity\TourEntity;
+use App\Infrastructure\TourManagement\Persistence\Doctrine\Entity\PickupPointEntity;
+use App\Infrastructure\TourManagement\Persistence\Doctrine\Entity\TourEntity;
 use App\Infrastructure\Common\Persistence\Doctrine\Entity\UserEntity;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
