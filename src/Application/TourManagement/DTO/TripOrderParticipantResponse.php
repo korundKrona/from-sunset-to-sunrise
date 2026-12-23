@@ -15,6 +15,9 @@ final readonly class TripOrderParticipantResponse
         public bool $is_approved,
         public bool $is_paid,
         public float $final_price,
+        public ?int $user_id = null,
+        public ?string $passport_data = null,
+        public ?string $invite_token = null,
     ) {
     }
 
@@ -27,6 +30,9 @@ final readonly class TripOrderParticipantResponse
             is_approved: $participant->isApproved(),
             is_paid: $participant->isPaid(),
             final_price: $participant->getFinalPrice(),
+            user_id: $participant->getUserId(),
+            passport_data: $participant->getPassportData(),
+            invite_token: $participant->getInviteToken(),
         );
     }
 }

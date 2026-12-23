@@ -36,6 +36,15 @@ class TripOrderParticipantEntity
     #[ORM\Column(name: 'final_price', type: 'decimal', precision: 10, scale: 2)]
     private string $finalPrice;
 
+    #[ORM\Column(name: 'user_id', type: 'integer', nullable: true)]
+    private ?int $userId = null;
+
+    #[ORM\Column(name: 'passport_data', type: 'string', length: 255, nullable: true)]
+    private ?string $passportData = null;
+
+    #[ORM\Column(name: 'invite_token', type: 'string', length: 64, nullable: true)]
+    private ?string $inviteToken = null;
+
     public function __construct(
         TripOrderEntity $tripOrder,
         ?PickupPointEntity $pickupPoint,
@@ -43,12 +52,28 @@ class TripOrderParticipantEntity
         float $finalPrice,
         bool $isApproved = false,
         bool $isPaid = false,
+        ?int $userId = null,
+        ?string $passportData = null,
+        ?string $inviteToken = null,
     ) {
         $this->tripOrder = $tripOrder;
         $this->pickupPoint = $pickupPoint;
         $this->name = $name;
         $this->finalPrice = number_format($finalPrice, 2, '.', '');
         $this->isApproved = $isApproved;
+        $this->isPaid = $isPaid;
+        $this->userId = $userId;
+        $this->passportData = $passportData;
+        $this->inviteToken = $inviteToken;
+    }
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function setPaid(bool $isPaid): void
+    {
         $this->isPaid = $isPaid;
     }
 
@@ -61,6 +86,9 @@ class TripOrderParticipantEntity
             isApproved: $this->isApproved,
             isPaid: $this->isPaid,
             finalPrice: (float) $this->finalPrice,
+            userId: $this->userId,
+            passportData: $this->passportData,
+            inviteToken: $this->inviteToken,
         );
     }
 }

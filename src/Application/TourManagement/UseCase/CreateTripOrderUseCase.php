@@ -35,29 +35,92 @@ final readonly class CreateTripOrderUseCase implements CreateTripOrderUseCaseInt
             throw TourNotFoundException::withId($command->tourId);
         }
 
-        $user = $this->userRepository->findById($command->userId);
-        if ($user === null) {
+        $organizerUser = $this->userRepository->findById($command->userId);
+        if ($organizerUser === null) {
             throw UserNotFoundException::withId($command->userId);
         }
 
-        $finalPrice = $this->resolveOrganizerPrice($tour, $command->pickupPointId);
+        $travelersCount = max(1, $command->travelersCount, count($command->participants));
+        $totalPrice = $this->calculateTotalPrice($tour, $command, $travelersCount);
         $inviteCode = $this->resolveInviteCode($command->inviteCode);
 
-        $organizer = new TripOrderParticipant(
-            id: null,
-            name: $user->getName(),
-            pickupPointId: $command->pickupPointId,
-            isApproved: true,
-            isPaid: false,
-            finalPrice: $finalPrice,
-        );
+        $participantInputs = $command->participants;
+        $hasOrganizer = false;
+        foreach ($participantInputs as $p) {
+            if (($p['userId'] ?? null) === $command->userId) {
+                $hasOrganizer = true;
+                break;
+            }
+        }
+
+        if (!$hasOrganizer) {
+            array_unshift($participantInputs, [
+                'userId' => $command->userId,
+                'name' => $organizerUser->getName(),
+                'pickupPointId' => $command->pickupPointId,
+                'passportData' => null,
+                'splitInvite' => false,
+            ]);
+        }
+
+        $participantCount = max(1, count($participantInputs));
+        $baseShare = round($totalPrice / $participantCount, 2);
+
+        $participants = [];
+        foreach ($participantInputs as $input) {
+            $pUserId = $input['userId'] ?? null;
+            $pName = trim((string) ($input['name'] ?? ''));
+
+            if ($pUserId !== null) {
+                $registered = $this->userRepository->findById((int) $pUserId);
+                if ($registered === null) {
+                    throw UserNotFoundException::withId((int) $pUserId);
+                }
+                if ($pName === '') {
+                    $pName = $registered->getName();
+                }
+            }
+
+            if ($pName === '') {
+                throw new InvalidTourDataException('Participant name cannot be empty.');
+            }
+
+            $pickupId = $input['pickupPointId'] ?? null;
+            $modifier = $pickupId !== null ? $this->resolvePickupModifier($tour, (int) $pickupId) : 0.0;
+            $inviteToken = !empty($input['splitInvite'])
+                ? 'SPLIT-' . strtoupper(bin2hex(random_bytes(3)))
+                : null;
+
+            $participants[] = new TripOrderParticipant(
+                id: null,
+                name: $pName,
+                pickupPointId: $pickupId !== null ? (int) $pickupId : null,
+                isApproved: $pUserId === $command->userId,
+                isPaid: false,
+                finalPrice: max(0.0, $baseShare + $modifier),
+                userId: $pUserId !== null ? (int) $pUserId : null,
+                passportData: $input['passportData'] ?? null,
+                inviteToken: $inviteToken,
+            );
+        }
 
         $tripOrder = new TripOrder(
             id: null,
             tourId: $command->tourId,
             inviteCode: $inviteCode,
-            status: TripOrderStatus::COLLECTING_APPROVALS,
-            participants: [$organizer],
+            status: TripOrderStatus::AWAITING_PAYMENT,
+            paymentDeadline: new \DateTimeImmutable('+30 minutes'),
+            participants: $participants,
+            travelersCount: $travelersCount,
+            daysCount: max(1, $command->daysCount),
+            departureDate: $command->departureDate,
+            selectedOptions: $command->selectedOptions,
+            transferOption: $command->transferOption,
+            flightOption: $command->flightOption,
+            accommodationOption: $command->accommodationOption,
+            paymentMode: $command->paymentMode,
+            totalPrice: $totalPrice,
+            tickets: [],
         );
 
         $savedOrder = $this->tripOrderRepository->save($tripOrder);
@@ -65,15 +128,34 @@ final readonly class CreateTripOrderUseCase implements CreateTripOrderUseCaseInt
         return TripOrderResponse::from($savedOrder);
     }
 
-    private function resolveOrganizerPrice(Tour $tour, ?int $pickupPointId): float
+    private function calculateTotalPrice(Tour $tour, CreateTripOrderCommand $command, int $travelersCount): float
     {
-        if ($pickupPointId === null) {
-            return $tour->getBasePrice();
+        $total = $tour->getBasePrice() * $travelersCount;
+
+        foreach ($command->selectedOptions as $option) {
+            $total += max(0.0, (float) ($option['price'] ?? 0.0));
         }
 
+        if (($command->transferOption['enabled'] ?? false) === true) {
+            $total += max(0.0, (float) ($command->transferOption['price'] ?? 0.0));
+        }
+
+        if (($command->flightOption['enabled'] ?? false) === true) {
+            $total += max(0.0, (float) ($command->flightOption['price'] ?? 0.0));
+        }
+
+        if (($command->accommodationOption['enabled'] ?? false) === true) {
+            $total += max(0.0, (float) ($command->accommodationOption['price'] ?? 0.0));
+        }
+
+        return round($total, 2);
+    }
+
+    private function resolvePickupModifier(Tour $tour, int $pickupPointId): float
+    {
         foreach ($tour->getPickupPoints() as $pickupPoint) {
             if ($pickupPoint->getId() === $pickupPointId) {
-                return max(0.0, $tour->getBasePrice() + $pickupPoint->getPriceModifier());
+                return $pickupPoint->getPriceModifier();
             }
         }
 

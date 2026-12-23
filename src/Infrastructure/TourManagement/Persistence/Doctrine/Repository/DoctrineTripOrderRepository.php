@@ -31,6 +31,16 @@ final readonly class DoctrineTripOrderRepository implements TripOrderRepositoryI
 
     public function save(TripOrder $tripOrder): TripOrder
     {
+        if ($tripOrder->getId() !== null) {
+            $existing = $this->entityManager->find(TripOrderEntity::class, $tripOrder->getId());
+            if ($existing !== null) {
+                $existing->updateFromDomain($tripOrder);
+                $this->entityManager->flush();
+
+                return $existing->toDomain();
+            }
+        }
+
         $tour = $this->entityManager->find(TourEntity::class, $tripOrder->getTourId());
         if ($tour === null) {
             throw TourNotFoundException::withId($tripOrder->getTourId());
@@ -41,6 +51,16 @@ final readonly class DoctrineTripOrderRepository implements TripOrderRepositoryI
             inviteCode: $tripOrder->getInviteCode(),
             status: $tripOrder->getStatus(),
             paymentDeadline: $tripOrder->getPaymentDeadline(),
+            travelersCount: $tripOrder->getTravelersCount(),
+            daysCount: $tripOrder->getDaysCount(),
+            departureDate: $tripOrder->getDepartureDate(),
+            selectedOptions: $tripOrder->getSelectedOptions(),
+            transferOption: $tripOrder->getTransferOption(),
+            flightOption: $tripOrder->getFlightOption(),
+            accommodationOption: $tripOrder->getAccommodationOption(),
+            paymentMode: $tripOrder->getPaymentMode(),
+            totalPrice: $tripOrder->getTotalPrice(),
+            tickets: $tripOrder->getTickets(),
         );
 
         foreach ($tripOrder->getParticipants() as $participant) {
@@ -54,6 +74,9 @@ final readonly class DoctrineTripOrderRepository implements TripOrderRepositoryI
                 finalPrice: $participant->getFinalPrice(),
                 isApproved: $participant->isApproved(),
                 isPaid: $participant->isPaid(),
+                userId: $participant->getUserId(),
+                passportData: $participant->getPassportData(),
+                inviteToken: $participant->getInviteToken(),
             ));
         }
 

@@ -13,6 +13,9 @@ final class TripOrderParticipant
         private bool $isApproved = false,
         private bool $isPaid = false,
         private float $finalPrice = 0.0,
+        private ?int $userId = null,
+        private ?string $passportData = null,
+        private ?string $inviteToken = null,
     ) {
     }
 
@@ -44,6 +47,21 @@ final class TripOrderParticipant
     public function getFinalPrice(): float
     {
         return $this->finalPrice;
+    }
+
+    public function getUserId(): ?int
+    {
+        return $this->userId;
+    }
+
+    public function getPassportData(): ?string
+    {
+        return $this->passportData;
+    }
+
+    public function getInviteToken(): ?string
+    {
+        return $this->inviteToken;
     }
 
     public function approve(int $pickupPointId, float $finalPrice): void

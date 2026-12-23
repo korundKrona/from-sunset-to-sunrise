@@ -42,6 +42,15 @@ final class CreateTripOrderController extends AbstractController
             userId: $request->userId,
             pickupPointId: $request->pickupPointId,
             inviteCode: $request->inviteCode,
+            travelersCount: $request->travelersCount,
+            daysCount: $request->daysCount,
+            departureDate: $request->departureDate,
+            selectedOptions: $request->selectedOptions,
+            transferOption: $request->transferOption,
+            flightOption: $request->flightOption,
+            accommodationOption: $request->accommodationOption,
+            paymentMode: $request->paymentMode,
+            participants: $request->participants,
         ));
 
         return $this->json($response, Response::HTTP_CREATED);

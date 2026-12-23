@@ -1,0 +1,154 @@
+<script setup>
+import { ref, reactive, onMounted } from 'vue';
+import { fetchTours, fetchTourById, fetchTourReviews, normalizeTourDetail } from './api/toursApi.js';
+import AppHeader from './components/AppHeader.vue';
+import LightboxModal from './components/LightboxModal.vue';
+import CatalogView from './components/CatalogView.vue';
+import TourDetailView from './components/TourDetailView.vue';
+import WizardView from './components/WizardView.vue';
+import CheckoutView from './components/CheckoutView.vue';
+import OperatorAdminView from './components/OperatorAdminView.vue';
+
+const screen = ref('catalog'); // 'catalog' | 'detail' | 'wizard' | 'checkout' | 'admin'
+const tours = ref([]);
+const loading = ref(false);
+const error = ref('');
+const activeTour = ref(null);
+const activeOrder = ref(null);
+
+const search = reactive({
+  startDate: '2026-07-10',
+  endDate: '2026-07-12',
+  adults: 2,
+  children: 0,
+  radiusKm: 200,
+});
+
+const lightbox = reactive({
+  open: false,
+  images: [],
+  index: 0,
+});
+
+const loadTours = async () => {
+  loading.value = true;
+  error.value = '';
+  try {
+    const items = await fetchTours({
+      minSeats: Math.max(1, search.adults + search.children),
+    });
+    tours.value = items;
+    if (!activeTour.value && items.length > 0) {
+      activeTour.value = items[0];
+    }
+  } catch (err) {
+    error.value = err.message || 'Не удалось загрузить туры';
+  } finally {
+    loading.value = false;
+  }
+};
+
+onMounted(loadTours);
+
+const openLightbox = (images, index = 0) => {
+  lightbox.images = images;
+  lightbox.index = index;
+  lightbox.open = true;
+};
+
+const openTour = async (tour) => {
+  activeTour.value = tour;
+  screen.value = 'detail';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  try {
+    const [detail, reviews] = await Promise.all([
+      fetchTourById(tour.id),
+      fetchTourReviews(tour.id).catch(() => null),
+    ]);
+    activeTour.value = normalizeTourDetail(detail, reviews);
+  } catch (err) {
+    error.value = err.message || 'Не удалось загрузить детали тура';
+  }
+};
+
+const startWizard = () => {
+  if (!activeTour.value) return;
+  screen.value = 'wizard';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+const onOrderCreated = (order) => {
+  activeOrder.value = order;
+  screen.value = 'checkout';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+const updateSearch = (payload) => {
+  Object.assign(search, payload);
+  loadTours();
+};
+</script>
+
+<template>
+  <div class="min-h-screen flex flex-col">
+    <AppHeader
+      @go-home="screen = 'catalog'"
+      @go-catalog="screen = 'catalog'"
+      @go-wizard="screen = 'wizard'"
+      @go-admin="screen = 'admin'"
+    />
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 pb-28">
+      <div v-if="error" class="mb-4 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm">
+        {{ error }}
+      </div>
+
+      <div v-if="screen === 'catalog' && loading && tours.length === 0" class="py-16 text-center text-stone-500 text-sm">
+        Загрузка туров из API...
+      </div>
+
+      <CatalogView
+        v-else-if="screen === 'catalog'"
+        :tours="tours"
+        :search="search"
+        @open-tour="openTour"
+        @update-search="updateSearch"
+      />
+      <TourDetailView
+        v-else-if="screen === 'detail' && activeTour"
+        :tour="activeTour"
+        @back="screen = 'catalog'"
+        @start-wizard="startWizard"
+        @open-lightbox="openLightbox"
+      />
+      <WizardView
+        v-else-if="screen === 'wizard' && activeTour"
+        :tour="activeTour"
+        :search="search"
+        @back="screen = 'detail'"
+        @order-created="onOrderCreated"
+      />
+      <CheckoutView
+        v-else-if="screen === 'checkout' && activeTour && activeOrder"
+        :tour="activeTour"
+        :order="activeOrder"
+        @home="screen = 'catalog'"
+        @order-updated="(o) => (activeOrder = o)"
+      />
+      <OperatorAdminView
+        v-else-if="screen === 'admin'"
+        @back="screen = 'catalog'"
+        @created="loadTours"
+        @open-tour="openTour"
+      />
+    </main>
+
+    <LightboxModal
+      :open="lightbox.open"
+      :images="lightbox.images"
+      :start-index="lightbox.index"
+      @close="lightbox.open = false"
+    />
+  </div>
+</template>
