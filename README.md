@@ -1,74 +1,47 @@
-# Tourism Backend Service
+# От заказа до рассвета (From Sunset to Sunrise)
 
-This repository contains the skeleton of a Symfony 8.2 backend service for trip planning and booking.
+Веб-сервис поиска, конструирования и совместного группового бронирования туров с поддержкой попутной посадки (En-route Pickup), сплит-оплаты и кабинета туроператора.
 
-## Stack
+## Основные возможности
 
-- PHP 8.4+ (Docker image: `php:8.5-fpm-alpine`)
-- Symfony 8.2 (`framework-bundle`, `http-client`, `messenger`, `serializer`, `validator`, `uid`, `console`)
-- Doctrine ORM 3.8 and Doctrine Migrations 4.0
-- MySQL 8.0 (`tourism_db`)
-- Redis 7
-- Nginx (`stable-alpine`)
-- PHPUnit 13.5
+* **Каталог туров и поиск**: фильтрация по городу отправления/назначения, датам, составу группы, радиусу, попутной посадке и онлайн-оплате; отображение списком и на интерактивной Яндекс Карте с кластеризацией.
+* **Карточка тура**: галерея, программа по дням с активностями, список вещей («Что взять с собой») с печатью и отзывы с пагинацией.
+* **Конструктор поездки и групповой заказ (`TripOrder`)**: настройка опций тура, выбор трансфера (включая добавление нового города на Яндекс Карте в маршрут тура), авиа, проживания, добавление участников (зарегистрированных, по паспорту или по сплит-ссылке), временное бронирование, полная или сплит-оплата и выпуск билетов.
+* **Кабинет туроператора**: создание и редактирование туров со всеми настройками, опциями конструктора, точками посадки и программой по дням.
 
-## Architecture
+## Документация
 
-The project uses a hexagonal architecture (Ports and Adapters) described in `docs/architecture.md`. Code under `src/` is split into three layers:
+* [Архитектура бэкенда (Hexagonal Architecture, контексты, DTO, обработка ошибок)](docs/architecture.md)
+* [Технологический стек проекта](docs/tech-stack.md)
+* Swagger UI (после запуска): `http://localhost:18001/api/doc` (OpenAPI JSON: `http://localhost:18001/api/doc.json`)
 
-- `src/Application/Common/`: domain models, enums, value objects, DTOs, exceptions, inbound/outbound ports, and use cases.
-- `src/Infrastructure/Common/`: data providers (`Doctrine`, `Http`, `InMemory`), external API clients, HTTP gateway, and persistence (`Doctrine`, `Redis`).
-- `src/Presentation/Common/`: console commands and HTTP controllers (`Rest/` under `/api/v1`, `Webhook/` under `/webhooks`).
+## Быстрый старт (Docker)
 
-## Current State
-
-The repository is at an initial scaffolding stage (3 commits).
-
-Implemented files in `src/`:
-
-- `src/Kernel.php`
-- `src/Presentation/Common/Http/Rest/HealthCheckController.php` (`GET /api/v1/health`)
-- `src/Infrastructure/Common/Gateway/Contract/ApiGatewayInterface.php`
-- `src/Infrastructure/Common/Gateway/Exception/GatewayException.php`
-- `src/Infrastructure/Common/Gateway/Http/SymfonyHttpGateway.php`
-
-Root helper scripts:
-
-- `generate_gateway.sh`: scaffolds the shared HTTP gateway in `src/Infrastructure/Common/Gateway/`.
-- `add_api.sh`: generates an outbound port in `src/Application/Common/Port/Outbound/` and an API client in `src/Infrastructure/Common/ExternalApi/`.
-
-Other directories under `Application/`, `Infrastructure/`, `Presentation/`, `Migrations/`, and `tests/` are empty skeletons.
-
-## Known Issues and Gaps
-
-1. **No tests:**
-   - `tests/` contains only `tests/bootstrap.php`.
-2. **PHP version requirement:**
-   - `composer.json` requires PHP `>= 8.4`. Run `bin/console` and `bin/phpunit` inside the `php` Docker container if the host has an older PHP version.
-
-## Running with Docker
-
-Start the containers:
+Запуск всего стека (Nginx, PHP, Frontend, MySQL, Redis):
 
 ```bash
 docker compose up -d --build
 ```
 
-Default exposed ports (configurable via `.env`):
+Применение миграций и загрузка тестовых пользователей и туров:
 
-- Nginx: `18000` -> `80`
-- MySQL: `13306` -> `3306`
-- Redis: `16379` -> `6379`
-
-Health check endpoint:
-
-```text
-GET http://localhost:18000/api/v1/health
+```bash
+docker compose exec php php bin/console doctrine:migrations:migrate --no-interaction
+docker compose exec php php bin/console app:seed-tours
 ```
 
-Run Symfony console and tests inside the `php` container:
+Доступные адреса (порты настраиваются через `.env`):
+
+* Приложение (Frontend + API через единый Nginx): `http://localhost:18001/`
+* Отдельный порт контейнера Frontend: `http://localhost:15173/`
+* Swagger UI: `http://localhost:18001/api/doc`
+* MySQL: `127.0.0.1:13306` (`tourism_db`)
+* Redis: `127.0.0.1:15379`
+
+## Проверка и тесты
 
 ```bash
 docker compose exec php php bin/console lint:container
+docker compose exec php php bin/console doctrine:schema:validate --skip-sync
 docker compose exec php php bin/phpunit
 ```
