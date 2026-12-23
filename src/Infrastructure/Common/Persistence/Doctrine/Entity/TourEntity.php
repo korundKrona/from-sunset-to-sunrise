@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Common\Persistence\Doctrine\Entity;
 
+use App\Application\Common\Domain\Model\City;
 use App\Application\Common\Domain\Model\Tour;
 use App\Application\Common\Domain\ValueObject\GeoPoint;
 use App\Application\Common\DTO\TourCatalogItemDTO;
@@ -33,8 +34,9 @@ class TourEntity
     #[ORM\Column(name: 'base_price', type: 'decimal', precision: 10, scale: 2)]
     private string $basePrice;
 
-    #[ORM\Column(name: 'start_city', type: 'string', length: 255)]
-    private string $startCity;
+    #[ORM\ManyToOne(targetEntity: CityEntity::class)]
+    #[ORM\JoinColumn(name: 'start_city_id', referencedColumnName: 'id', nullable: false, onDelete: 'RESTRICT')]
+    private CityEntity $startCity;
 
     #[ORM\Column(name: 'end_city', type: 'string', length: 255)]
     private string $endCity;
@@ -72,7 +74,7 @@ class TourEntity
         string $title,
         ?string $description,
         float $basePrice,
-        string $startCity,
+        CityEntity $startCity,
         string $endCity,
         array $routePolyline = [],
         array $includedServices = [],
@@ -121,8 +123,8 @@ class TourEntity
             title: $this->title,
             description: $this->description,
             basePrice: (float) $this->basePrice,
-            startCity: $this->startCity,
-            endCity: $this->endCity,
+            startCity: new City($this->startCity->getId(), $this->startCity->getName()),
+            endCity: new City(null, $this->endCity),
             routePolyline: $routePolyline,
             pickupPoints: $pickupPoints,
             includedServices: $this->includedServices,
@@ -140,8 +142,8 @@ class TourEntity
             title: $this->title,
             description: $this->description,
             basePrice: (float) $this->basePrice,
-            startCity: $this->startCity,
-            endCity: $this->endCity,
+            startCity: new City($this->startCity->getId(), $this->startCity->getName()),
+            endCity: new City(null, $this->endCity),
             includedServices: $this->includedServices,
             enRoutePickup: $this->enRoutePickup,
             availableSeats: $this->availableSeats,

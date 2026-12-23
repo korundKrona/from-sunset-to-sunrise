@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Common\DataProvider\InMemory;
 
+use App\Application\Common\Domain\Model\City;
 use App\Application\Common\DTO\SearchToursQuery;
 use App\Application\Common\DTO\TourCatalogItemDTO;
 use App\Application\Common\Port\Outbound\TourCatalogProviderInterface;
@@ -21,8 +22,8 @@ final class InMemoryTourCatalogProvider implements TourCatalogProviderInterface
                 title: 'Выходные на Алтае',
                 description: 'Насыщенный маршрут по Чуйскому тракту с перевалами, гейзеровым озером и видом на Северо-Чуйский хребет.',
                 basePrice: 25000,
-                startCity: 'Новосибирск',
-                endCity: 'Горно-Алтайск',
+                startCity: new City(1, 'Новосибирск'),
+                endCity: new City(null, 'Горно-Алтайск'),
                 includedServices: ['transfer', 'guide', 'meals', 'accommodation'],
                 enRoutePickup: true,
                 availableSeats: 6,
@@ -34,8 +35,8 @@ final class InMemoryTourCatalogProvider implements TourCatalogProviderInterface
                 title: 'Лёд Байкала и Ольхон',
                 description: 'Четырёхдневное путешествие по Малому Морю, мысу Хобой и ледовым гротам.',
                 basePrice: 38000,
-                startCity: 'Иркутск',
-                endCity: 'Хужир',
+                startCity: new City(2, 'Иркутск'),
+                endCity: new City(null, 'Хужир'),
                 includedServices: ['flight', 'transfer', 'guide', 'accommodation'],
                 enRoutePickup: false,
                 availableSeats: 4,
@@ -47,8 +48,8 @@ final class InMemoryTourCatalogProvider implements TourCatalogProviderInterface
                 title: 'Фрирайд-уикенд в Шерегеше',
                 description: 'Трансфер из Новосибирска через Барнаул и Новокузнецк к подножию горы Зелёная.',
                 basePrice: 14500,
-                startCity: 'Новосибирск',
-                endCity: 'Шерегеш',
+                startCity: new City(1, 'Новосибирск'),
+                endCity: new City(null, 'Шерегеш'),
                 includedServices: ['transfer', 'accommodation'],
                 enRoutePickup: true,
                 availableSeats: 2,
@@ -65,8 +66,8 @@ final class InMemoryTourCatalogProvider implements TourCatalogProviderInterface
             static function (TourCatalogItemDTO $tour) use ($query): bool {
                 if ($query->city !== null && trim($query->city) !== '') {
                     $needle = mb_strtolower(trim($query->city));
-                    $matchesCity = str_contains(mb_strtolower($tour->startCity), $needle)
-                        || str_contains(mb_strtolower($tour->endCity), $needle);
+                    $matchesCity = str_contains(mb_strtolower($tour->startCity->getName()), $needle)
+                        || str_contains(mb_strtolower($tour->endCity->getName()), $needle);
                     if (!$matchesCity) {
                         return false;
                     }

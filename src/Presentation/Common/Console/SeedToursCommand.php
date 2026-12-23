@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Presentation\Common\Console;
 
 use App\Application\Common\Domain\Enum\UserRole;
+use App\Infrastructure\Common\Persistence\Doctrine\Entity\CityEntity;
 use App\Infrastructure\Common\Persistence\Doctrine\Entity\PickupPointEntity;
 use App\Infrastructure\Common\Persistence\Doctrine\Entity\TourEntity;
 use App\Infrastructure\Common\Persistence\Doctrine\Entity\UserEntity;
@@ -44,12 +45,15 @@ final class SeedToursCommand extends Command
             $this->entityManager->persist($regularUser);
         }
 
+        $novosibirsk = $this->findOrCreateCity('Новосибирск');
+        $irkutsk = $this->findOrCreateCity('Иркутск');
+
         $altaiTour = new TourEntity(
             operator: $operator,
             title: 'Выходные на Алтае',
             description: 'Насыщенный маршрут по Чуйскому тракту с перевалами, гейзеровым озером и видом на Северо-Чуйский хребет.',
             basePrice: 25000.0,
-            startCity: 'Новосибирск',
+            startCity: $novosibirsk,
             endCity: 'Горно-Алтайск',
             routePolyline: [
                 ['lat' => 55.0084, 'lng' => 82.9357],
@@ -71,7 +75,7 @@ final class SeedToursCommand extends Command
             title: 'Лёд Байкала и Ольхон',
             description: 'Четырёхдневное путешествие по Малому Морю, мысу Хобой и ледовым гротам.',
             basePrice: 38000.0,
-            startCity: 'Иркутск',
+            startCity: $irkutsk,
             endCity: 'Хужир',
             routePolyline: [
                 ['lat' => 52.2869, 'lng' => 104.3050],
@@ -90,7 +94,7 @@ final class SeedToursCommand extends Command
             title: 'Фрирайд-уикенд в Шерегеше',
             description: 'Трансфер из Новосибирска через Барнаул и Новокузнецк к подножию горы Зелёная.',
             basePrice: 14500.0,
-            startCity: 'Новосибирск',
+            startCity: $novosibirsk,
             endCity: 'Шерегеш',
             routePolyline: [
                 ['lat' => 55.0084, 'lng' => 82.9357],
@@ -111,5 +115,16 @@ final class SeedToursCommand extends Command
         $output->writeln('Seeded users and 3 tours.');
 
         return Command::SUCCESS;
+    }
+
+    private function findOrCreateCity(string $name): CityEntity
+    {
+        $city = $this->entityManager->getRepository(CityEntity::class)->findOneBy(['name' => $name]);
+        if ($city === null) {
+            $city = new CityEntity($name);
+            $this->entityManager->persist($city);
+        }
+
+        return $city;
     }
 }

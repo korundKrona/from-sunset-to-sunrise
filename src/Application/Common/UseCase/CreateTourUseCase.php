@@ -8,6 +8,7 @@ use App\Application\Common\DTO\CreatePickupPointDTO;
 use App\Application\Common\DTO\CreateTourCommand;
 use App\Application\Common\DTO\GeoPointDTO;
 use App\Application\Common\DTO\TourResponseDTO;
+use App\Application\Common\Domain\Model\City;
 use App\Application\Common\Domain\Model\PickupPoint;
 use App\Application\Common\Domain\Model\Tour;
 use App\Application\Common\Domain\ValueObject\GeoPoint;
@@ -58,8 +59,8 @@ final readonly class CreateTourUseCase implements CreateTourUseCaseInterface
             title: $command->title,
             description: $command->description,
             basePrice: $command->basePrice,
-            startCity: $command->startCity,
-            endCity: $command->endCity,
+            startCity: new City(null, $command->startCity),
+            endCity: new City(null, $command->endCity),
             routePolyline: $routePolyline,
             pickupPoints: $pickupPoints,
             includedServices: $command->includedServices,

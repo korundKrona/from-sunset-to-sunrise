@@ -20,8 +20,8 @@ final class Tour
         private string $title,
         private ?string $description,
         private float $basePrice,
-        private string $startCity,
-        private string $endCity,
+        private City $startCity,
+        private City $endCity,
         private array $routePolyline = [],
         private array $pickupPoints = [],
         private array $includedServices = [],
@@ -36,10 +36,6 @@ final class Tour
 
         if ($basePrice < 0.0) {
             throw new InvalidTourDataException('Tour base price cannot be negative.');
-        }
-
-        if (trim($startCity) === '' || trim($endCity) === '') {
-            throw new InvalidTourDataException('Tour start and end cities cannot be empty.');
         }
     }
 
@@ -68,12 +64,12 @@ final class Tour
         return $this->basePrice;
     }
 
-    public function getStartCity(): string
+    public function getStartCity(): City
     {
         return $this->startCity;
     }
 
-    public function getEndCity(): string
+    public function getEndCity(): City
     {
         return $this->endCity;
     }

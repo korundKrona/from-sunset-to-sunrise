@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Application\Common\DTO;
 
+use App\Application\Common\Domain\Model\City;
+
 final readonly class TourCatalogItemDTO
 {
     /**
@@ -14,8 +16,8 @@ final readonly class TourCatalogItemDTO
         public string $title,
         public ?string $description,
         public float $basePrice,
-        public string $startCity,
-        public string $endCity,
+        public City $startCity,
+        public City $endCity,
         public array $includedServices,
         public bool $enRoutePickup,
         public int $availableSeats,

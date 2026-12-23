@@ -49,8 +49,8 @@ final class CreateTourUseCaseTest extends TestCase
         self::assertSame(10, $result->operatorId);
         self::assertSame('Chuya Tract Adventure', $result->title);
         self::assertSame(15000.0, $result->basePrice);
-        self::assertSame('Novosibirsk', $result->startCity);
-        self::assertSame('Kosh-Agach', $result->endCity);
+        self::assertSame('Novosibirsk', $result->startCity->name);
+        self::assertSame('Kosh-Agach', $result->endCity->name);
         self::assertCount(2, $result->routePolyline);
         self::assertCount(2, $result->pickupPoints);
         self::assertSame(1, $result->pickupPoints[0]->id);

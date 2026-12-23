@@ -20,12 +20,13 @@ final readonly class DoctrineTourCatalogProvider implements TourCatalogProviderI
     public function search(SearchToursQuery $query): array
     {
         $qb = $this->entityManager->createQueryBuilder()
-            ->select('t')
+            ->select('t', 'sc')
             ->from(TourEntity::class, 't')
+            ->join('t.startCity', 'sc')
             ->orderBy('t.id', 'ASC');
 
         if ($query->city !== null && trim($query->city) !== '') {
-            $qb->andWhere('LOWER(t.startCity) LIKE :city OR LOWER(t.endCity) LIKE :city')
+            $qb->andWhere('LOWER(sc.name) LIKE :city OR LOWER(t.endCity) LIKE :city')
                 ->setParameter('city', '%' . mb_strtolower(trim($query->city)) . '%');
         }
 

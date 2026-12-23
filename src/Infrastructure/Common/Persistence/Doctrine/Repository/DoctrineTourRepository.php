@@ -8,6 +8,7 @@ use App\Application\Common\Domain\Model\Tour;
 use App\Application\Common\Domain\ValueObject\GeoPoint;
 use App\Application\Common\Exception\UserNotFoundException;
 use App\Application\Common\Port\Outbound\TourRepositoryInterface;
+use App\Infrastructure\Common\Persistence\Doctrine\Entity\CityEntity;
 use App\Infrastructure\Common\Persistence\Doctrine\Entity\PickupPointEntity;
 use App\Infrastructure\Common\Persistence\Doctrine\Entity\TourEntity;
 use App\Infrastructure\Common\Persistence\Doctrine\Entity\UserEntity;
@@ -27,6 +28,14 @@ final readonly class DoctrineTourRepository implements TourRepositoryInterface
             throw UserNotFoundException::withId($tour->getOperatorId());
         }
 
+        $startCity = $this->entityManager->getRepository(CityEntity::class)->findOneBy([
+            'name' => $tour->getStartCity()->getName(),
+        ]);
+        if ($startCity === null) {
+            $startCity = new CityEntity($tour->getStartCity()->getName());
+            $this->entityManager->persist($startCity);
+        }
+
         $routePolyline = array_map(
             static fn (GeoPoint $point): array => ['lat' => $point->lat, 'lng' => $point->lng],
             $tour->getRoutePolyline(),
@@ -37,8 +46,8 @@ final readonly class DoctrineTourRepository implements TourRepositoryInterface
             title: $tour->getTitle(),
             description: $tour->getDescription(),
             basePrice: $tour->getBasePrice(),
-            startCity: $tour->getStartCity(),
-            endCity: $tour->getEndCity(),
+            startCity: $startCity,
+            endCity: $tour->getEndCity()->getName(),
             routePolyline: $routePolyline,
             includedServices: $tour->getIncludedServices(),
             enRoutePickup: $tour->isEnRoutePickup(),
