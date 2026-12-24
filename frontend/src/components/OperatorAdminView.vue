@@ -24,7 +24,7 @@ const form = reactive({
   startCity: 'Новосибирск',
   endCity: 'Горно-Алтайск',
   durationText: '3 дня / 2 ночи',
-  imageUrl: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80',
+  imageUrl: '/images/tour-1.jpg',
   galleryText: '',
   bookingMechanics: 'scheduled',
   offerType: 'TIMESLOT',
@@ -226,8 +226,8 @@ const fillDemo = () => {
   form.endCity = 'Акташ';
   form.durationText = '3 дня / 2 ночи';
   form.galleryText = [
-    'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80',
-    'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80',
+    '/images/tour-1.jpg',
+    '/images/tour-2.jpg',
   ].join('\n');
   form.terms = 'Предоплата 30% после сбора группы. Бесплатная отмена за 7 дней.';
   form.weatherNotice = 'В горах возможен ветер и перепады температуры.';
@@ -532,7 +532,7 @@ const submit = async () => {
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-semibold text-stone-600 mb-1">Обложка (imageUrl)</label>
-            <input v-model="form.imageUrl" type="url" class="w-full rounded-xl border border-stone-200 px-3 py-2 text-sm" />
+            <input v-model="form.imageUrl" type="text" class="w-full rounded-xl border border-stone-200 px-3 py-2 text-sm" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-stone-600 mb-1">Галерея (по 1 URL в строке, до 10)</label>

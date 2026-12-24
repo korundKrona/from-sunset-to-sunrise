@@ -1,8 +1,17 @@
-const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80';
+const FALLBACK_IMAGE = '/images/tour-1.jpg';
 
 function safeImageUrl(url) {
   if (!url || url.includes('example.com')) {
     return FALLBACK_IMAGE;
+  }
+  if (url.includes('photo-1506744038136-46273834b3fb')) {
+    return '/images/tour-1.jpg';
+  }
+  if (url.includes('photo-1464822759023-fed622ff2c3b')) {
+    return '/images/tour-2.jpg';
+  }
+  if (url.includes('photo-1470071459604-3b5ec3a7fe05')) {
+    return '/images/tour-3.jpg';
   }
   return url;
 }

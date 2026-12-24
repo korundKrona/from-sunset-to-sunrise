@@ -64,7 +64,7 @@ final class SeedToursCommand extends Command
             enRoutePickup: true,
             availableSeats: 6,
             onlinePayment: true,
-            imageUrl: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80',
+            imageUrl: '/images/tour-1.jpg',
         );
         $altaiTour->addPickupPoint(new PickupPointEntity($altaiTour, 'Барнаул', 53.3548, 83.7698, -1500.0, 20));
         $altaiTour->addPickupPoint(new PickupPointEntity($altaiTour, 'Бийск', 52.5394, 85.2072, -2500.0, 10));
@@ -85,7 +85,7 @@ final class SeedToursCommand extends Command
             enRoutePickup: false,
             availableSeats: 4,
             onlinePayment: true,
-            imageUrl: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80',
+            imageUrl: '/images/tour-2.jpg',
         );
         $this->entityManager->persist($baikalTour);
 
@@ -105,7 +105,7 @@ final class SeedToursCommand extends Command
             enRoutePickup: true,
             availableSeats: 2,
             onlinePayment: false,
-            imageUrl: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1200&q=80',
+            imageUrl: '/images/tour-3.jpg',
         );
         $sheregeshTour->addPickupPoint(new PickupPointEntity($sheregeshTour, 'Новокузнецк', 53.7575, 87.1360, -2000.0, 15));
         $this->entityManager->persist($sheregeshTour);

@@ -132,7 +132,7 @@ const isMinReached = (t) => t.bookedParticipants >= t.minParticipants;
   <div class="space-y-7">
     <!-- Hero-баннер и форма поиска (US-1.1 — US-1.5) -->
     <section class="relative rounded-3xl overflow-hidden bg-stone-900 text-white shadow-md">
-      <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1600&q=80" alt="Горы" class="absolute inset-0 w-full h-full object-cover opacity-55" />
+      <img src="/images/tour-2.jpg" alt="Горы" class="absolute inset-0 w-full h-full object-cover opacity-55" />
       <div class="relative p-6 sm:p-9 space-y-5">
         <div class="max-w-2xl space-y-1.5">
           <div class="text-xs uppercase tracking-[0.2em] text-stone-200 font-medium">Урал и Сибирь</div>
