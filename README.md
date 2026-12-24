@@ -41,8 +41,6 @@ docker compose exec php php bin/console app:seed-tours
 * Приложение (Frontend + API через единый Nginx): `http://localhost:18001/`
 * Отдельный порт контейнера Frontend: `http://localhost:15173/`
 * Swagger UI: `http://localhost:18001/api/doc`
-* MySQL: `127.0.0.1:13306` (`tourism_db`)
-* Redis: `127.0.0.1:15379`
 
 ## Проверка и тесты
 
