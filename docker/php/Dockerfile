@@ -25,6 +25,8 @@ RUN addgroup -g ${GID} appgroup || true \
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
+RUN git config --system --add safe.directory /var/www/html
+
 WORKDIR /var/www/html
 RUN chown -R ${UID}:${GID} /var/www/html
 

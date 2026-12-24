@@ -14,13 +14,15 @@ services:
       context: ./docker/php
       dockerfile: Dockerfile
       args:
-        UID: 1000
-        GID: 1000
-    user: "1000:1000"
+        UID: ${HOST_UID:-1000}
+        GID: ${HOST_GID:-1000}
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
     volumes:
       - ./:/var/www/html
     environment:
       APP_ENV: dev
+      HOME: /tmp
+      COMPOSER_HOME: /tmp/composer
     depends_on:
       - database
       - redis

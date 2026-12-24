@@ -21,10 +21,12 @@
 
 ## Быстрый старт (Docker)
 
-Запуск всего стека (Nginx, PHP, Frontend, MySQL, Redis):
+Запуск всего стека (Nginx, PHP, Frontend, MySQL, Redis) от текущего пользователя хоста (без проблем с правами):
 
 ```bash
-docker compose up -d --build
+make up
+# или напрямую:
+HOST_UID=$(id -u) HOST_GID=$(id -g) docker compose up -d --build
 ```
 
 Применение миграций и загрузка тестовых пользователей и туров:
